@@ -1,0 +1,62 @@
+1
+00:00:00,000 --> 00:00:07,000
+Saved interpretation. I have ₹10 lakh for a student sunscreen launch. Who should get a booking?
+
+2
+00:00:07,000 --> 00:00:15,000
+The plan spends ₹9,97,000 at simulated rates. Historical topics cannot verify audience age.
+
+3
+00:00:15,000 --> 00:00:25,000
+Open a creator to trace the evidence. Earlier posts have to mature before their outcomes can be
+used.
+
+4
+00:00:25,000 --> 00:00:35,000
+Compare the forecast with the creator’s own recent average. The individual range shows how noisy
+a single post can be.
+
+5
+00:00:35,000 --> 00:00:45,000
+A promising topic in the archive can point one way. A narrow history or a sudden jump can still
+warrant review.
+
+6
+00:00:45,000 --> 00:00:55,000
+Views matter, but the spending rule also respects downside preferences, concentration limits and
+review exposure.
+
+7
+00:00:55,000 --> 00:01:04,000
+Why didn’t C012 make the plan? Require a booking and solve again under the same ceiling.
+
+8
+00:01:04,000 --> 00:01:12,000
+Displaces C018, C019. Adds C012, C009.
+
+9
+00:01:12,000 --> 00:01:20,000
+Compare spend and expected views. The range comes from campaign scenarios and carries no
+coverage guarantee.
+
+10
+00:01:20,000 --> 00:01:30,000
+Now cut the ceiling to ₹6 lakh. Keep the campaign direction and constraints in place.
+
+11
+00:01:30,000 --> 00:01:40,000
+The new mix spends ₹5,95,000 and estimates 804,680 organic views. This version needs its own
+approval.
+
+12
+00:01:40,000 --> 00:01:48,000
+The real chronological test, recent-average comparison and Gemini guesses are pending.
+
+13
+00:01:48,000 --> 00:01:55,000
+Interval coverage and same-budget replay need an accepted real bundle. These screens are a
+walkthrough.
+
+14
+00:01:55,000 --> 00:02:00,000
+Approve and export this version. Backed by outlier / backed-campaigns.vercel.app

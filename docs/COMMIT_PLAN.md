@@ -12,3 +12,5 @@ Group changes around working milestones. The roadmap covers architecture and bud
 | B | 1 | Verified links and release materials |
 
 No merge, force push, empty commit or media upload is needed. Use `git push origin HEAD:main` only from this project.
+
+Development closes at 20 reachable commits. The model commit will bring that count to 21 and the verified links commit to 22. This leaves one unused slot beneath the hard ceiling. Recheck the actual graph before any release action.

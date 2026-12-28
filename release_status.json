@@ -1,0 +1,25 @@
+{
+  "data_hydrated": false,
+  "real_model_trained": false,
+  "temporal_test_complete": false,
+  "creator_average_complete": false,
+  "llm_baseline_complete": false,
+  "interval_check_complete": false,
+  "portfolio_replay_complete": false,
+  "code_complete": true,
+  "parity_passed": true,
+  "deployment_verified": false,
+  "development_deployment_verified": true,
+  "live_language_verified": false,
+  "report_final": false,
+  "video_final": false,
+  "submission_zip_ready": false,
+  "pending_manual_actions": [
+    "Inspect quota and run the pinned Kaggle notebook with YouTube and Gemini secrets.",
+    "Download backed_artifacts.zip and run the model phase with --commit --push.",
+    "Deploy the trained commit on Vercel. Run assets with --site-url.",
+    "Verify a successful live Gemini interpretation with a fictitious public brief.",
+    "Upload the generated real demo. Run links with both public URLs and --commit --push.",
+    "Check logged-out access, solo eligibility and Unstop limits before submitting."
+  ]
+}
