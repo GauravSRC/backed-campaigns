@@ -1,0 +1,12 @@
+{
+  "MODE": "metadata",
+  "ENABLE_CV": false,
+  "TARGET_DAYS": 7,
+  "OBSERVATION_LAG_DAYS": 1,
+  "SEED": 2027,
+  "MAX_PREP_REQUESTS": 2100,
+  "MAX_RUN_MINUTES": 240,
+  "GEMINI_MODEL": "gemini-3.1-flash-lite",
+  "LLM_BASELINE_SAMPLE_SIZE": 32,
+  "LLM_RPM": 5
+}

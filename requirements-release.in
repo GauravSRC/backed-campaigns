@@ -1,0 +1,6 @@
+-r requirements.in
+reportlab==4.4.3
+pymupdf==1.26.4
+static-ffmpeg==2.13
+fonttools
+nbformat==5.10.4
