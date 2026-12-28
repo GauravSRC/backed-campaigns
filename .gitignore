@@ -6,6 +6,8 @@ node_modules/
 .venv/
 .tools/
 private/
+backed_private/
+*.sqlite*
 data/
 *.csv
 *.log
