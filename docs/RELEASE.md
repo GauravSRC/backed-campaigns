@@ -7,6 +7,7 @@ Run from the repository root on Node 22 with Python 3.11 and uv available. The l
 ```powershell
 python scripts/launch.py --preflight
 python scripts/launch.py --fixture
+python scripts/launch.py --fixture --site-url https://backed-campaigns.vercel.app
 ```
 
 Preflight launches the headless browser, checks ffmpeg and ffprobe, imports the PDF renderer and verifies the INR glyph in both font weights. It looks in `.tools` and the system path for media tools, then uses the pinned static-ffmpeg package. Windows Arial, macOS Arial and Linux DejaVu Sans are supported. A machine without these fonts can place licensed TTF weights at `.tools/Regular.ttf` and `.tools/Bold.ttf`.
@@ -31,9 +32,9 @@ A bare `--artifact FILE` invocation installs locally and prepares a draft withou
 
 For later UI-only changes, the original training SHA must be an ancestor with the same training sources, configuration and dependency hashes. Changing the training logic or replay algorithm invalidates the import. The readiness audit does not establish external advertising rights or identify causal effects.
 
-## Record from the deployed application
+## Verify deployment and record the application
 
-Once the measured model commit is on GitHub and Vercel has served it, substitute the public site URL.
+Once the measured model commit is on GitHub and Vercel has served it, substitute the public site URL. The browser checks the remote application and its model version. For stable timing, recording uses the same verified Next.js build from the local production server. Set the same key and model locally for live interpretation. The film uses local rules if the provider is unavailable. Only a successful public Gemini check enables final release. The optional fixture site flag checks the public development app and adds its URL to a watermarked draft.
 
 ```powershell
 python scripts/launch.py --phase assets --site-url "$env:BACKED_SITE"

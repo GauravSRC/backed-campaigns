@@ -136,7 +136,23 @@ def test_release_phase_boundaries():
         with pytest.raises(ValueError):
             parse_args(args)
     assert parse_args(["--fixture"]).fixture
+    assert parse_args(["--fixture", "--site-url", "https://example.com/"]).site_url == "https://example.com"
     assert parse_args(["--artifact", "results.zip"]).artifact == Path("results.zip")
+
+
+def test_verified_public_demo_cannot_mark_the_trained_release_ready(tmp_path, monkeypatch):
+    pytest.importorskip("reportlab")
+    pytest.importorskip("pymupdf")
+    import finalize
+    flag = tmp_path / "flags.json"
+    monkeypatch.setattr(finalize, "STATUS", flag)
+    finalize.mark(True, deployed=True, recorded=True)
+    status = read(flag)
+    assert status["development_deployment_verified"]
+    assert not any(status[k] for k in (
+        "deployment_verified", "video_final", "submission_zip_ready", "real_model_trained",
+        "temporal_test_complete", "llm_baseline_complete", "interval_check_complete",
+        "creator_average_complete", "portfolio_replay_complete"))
 
 
 def test_narration_timeline():

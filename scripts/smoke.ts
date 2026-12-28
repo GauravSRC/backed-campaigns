@@ -1,6 +1,24 @@
 import { chromium } from "playwright";
 import { check } from "./journey";
 import assert from "node:assert/strict";
+import type { Page } from "playwright";
+
+// A public CDN asset may time out on a cold load. Retrying is safe only
+// before interaction. Never rerun assertions, edits or a language request.
+async function publicCheck(page: Page, url: string, local: boolean) {
+  try {
+    return await check(page, url, local);
+  } catch (error) {
+    if (!(
+      error instanceof Error &&
+      error.name === "TimeoutError" &&
+      error.message.includes("data-interactive")
+    ))
+      throw error;
+    await page.unrouteAll();
+    return check(page, url, local);
+  }
+}
 async function main() {
   const url = process.argv[2],
     live = process.argv.includes("--live");
@@ -16,14 +34,14 @@ async function main() {
       assert.equal(health.model_version, process.env.BACKED_EXPECTED_MODEL);
     if (process.env.BACKED_DEMO_MODE === "real")
       assert.equal(health.mode, "real");
-    const timing = await check(desktop, url, !live);
+    const timing = await publicCheck(desktop, url, !live);
     const mobile = await browser.newPage({
       viewport: { width: 375, height: 812 },
       reducedMotion: "reduce",
       hasTouch: true,
       isMobile: true,
     });
-    await check(mobile, url, true);
+    await publicCheck(mobile, url, true);
     console.log(
       JSON.stringify({
         ...timing,

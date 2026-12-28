@@ -16,6 +16,12 @@ import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
+# A direct invocation on a fresh checkout uses the same pinned launcher.
+# Check before importing any release dependencies.
+if __name__ == "__main__" and Path(sys.prefix).resolve() != Path(__file__).resolve().parents[1] / ".venv":
+    from launch import main as launch_release
+    raise SystemExit(launch_release())
+
 import requests
 
 from guard import git, guard
@@ -123,7 +129,7 @@ def mark(fixture, deployed=False, live=False, recorded=False, ready=False):
     if fixture:
         pending += ["Inspect quota and run the pinned Kaggle notebook with YouTube and Gemini secrets.",
                     "Download backed_artifacts.zip and run the model phase with --commit --push."]
-    if not deployed:
+    if fixture or not deployed:
         pending += ["Deploy the trained commit on Vercel. Run assets with --site-url."]
     if not live:
         pending += ["Verify a successful live Gemini interpretation with a fictitious public brief."]
@@ -132,8 +138,9 @@ def mark(fixture, deployed=False, live=False, recorded=False, ready=False):
     pending.append("Check logged-out access, solo eligibility and Unstop limits before submitting.")
     status = {key: not fixture for key in ("data_hydrated", "real_model_trained", "temporal_test_complete",
               "creator_average_complete", "llm_baseline_complete", "interval_check_complete", "portfolio_replay_complete")}
-    status.update(code_complete=True, parity_passed=True, deployment_verified=deployed,
-                  live_language_verified=live, report_final=ready, video_final=recorded and deployed,
+    status.update(code_complete=True, parity_passed=True, deployment_verified=deployed and not fixture,
+                  development_deployment_verified=fixture and deployed,
+                  live_language_verified=live, report_final=ready, video_final=recorded and deployed and not fixture,
                   submission_zip_ready=ready, pending_manual_actions=pending)
     save(STATUS, status)
     print("\nRemaining manual actions")
@@ -150,6 +157,7 @@ def render(args, bundle, work, manifest, metrics):
         check_link(site)
         require(urlsplit(site).path in ("", "/") and not urlsplit(site).query, "Use the deployed app root URL")
         smoke = npm("smoke", site, "--live", capture=True)
+        require(smoke["mode"] == ("development" if args.fixture else "real"), "Deployment mode mismatch")
         deployed = True
         live = smoke.get("live") is True
         bench["latency_ms"] = smoke.get("latency_ms")
@@ -165,13 +173,21 @@ def render(args, bundle, work, manifest, metrics):
         p.is_file() and cache.get("files", {}).get(p.name) == digest(p) for p in assets))
     if not fresh or args.record_demo:
         require(args.phase != "links", "Recording absent or stale. Re-run assets before uploading a new video.")
-        with contextlib.nullcontext(site) if site else local_site() as base:
-            npm("capture", base, work)
+        # A freshly verified demo address may be added to an existing local
+        # walkthrough. Only the caption strip and report need that link.
+        reuse = (args.fixture and not args.record_demo and cache.get("fingerprint") == key["fingerprint"]
+                 and all(p.is_file() and cache.get("files", {}).get(p.name) == digest(p)
+                         for p in [work / "demo.webm", work / "demo.json", work / "plan.png"]))
+        if not reuse:
+            # Serve the verified build locally for predictable caption timing.
+            # The public deployment has its own live browser check above.
+            with local_site() as base:
+                npm("capture", base, work)
         demo = read(work / "demo.json")
         require(demo["model_version"] == manifest["model_version"], "Wrong model in captured application")
         scan(json.dumps(demo, ensure_ascii=False), "demo")
         encode(DEST, work, demo, metrics, args.fixture, site)
-        save(cache_path, {**key, "files": {p.name: digest(p) for p in assets}})
+        save(cache_path, {**key, "files": {p.name: digest(p) for p in [*assets, work / "demo.webm"]}})
     demo = read(work / "demo.json")
     duration = probe(movie, media_tools()[1])
     # Reuse the same measured latency for URL-only reruns of a completed release.
@@ -214,7 +230,7 @@ def parse_args(argv=None):
     require(not args.commit or args.phase in ("model", "links"), "Only model and links can commit")
     require(not args.record_demo or args.phase in (None, "assets"), "Record during assets")
     if args.fixture:
-        require(not (args.commit or args.site_url or args.video_url or args.phase),
+        require(not (args.commit or args.video_url or args.phase),
                 "Fixture mode only writes local drafts")
     elif args.phase in ("assets", "links"):
         require(args.site_url and not args.artifact, "Use the deployed --site-url and installed model")
