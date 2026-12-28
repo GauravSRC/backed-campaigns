@@ -188,6 +188,11 @@ describe("exact policy", () => {
   });
 });
 describe("language and provenance", () => {
+  it("separates the budget from dates, age groups and older amounts", () => {
+    expect(money("Launch in 2027 for ages 18-25 with ₹8 lakh")).toBe(800000);
+    expect(money("Budget from ₹10 lakh to ₹6 lakh")).toBe(600000);
+    expect(() => money("₹ -1000")).toThrow();
+  });
   it.each([
     ["Cut to ₹6 lakh", 600000],
     ["₹10,00,000", 1000000],

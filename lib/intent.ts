@@ -41,9 +41,19 @@ export function money(input: string): number | null {
   const s = input
     .toLowerCase()
     .replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 2406));
-  const m = s.match(
-    /(?:₹\s*|rs\.?\s*|inr\s*|budget\s*(?:of|to|is)?\s*|^|[^a-z0-9])([0-9][\d,]*(?:\.\d+)?)\s*(lakh[s]?|lac[s]?|crore[s]?|हज़ार|हजार|लाख|करोड़|k\b|l\b|cr\b)?/i,
+  if (/(?:₹|rs\.?|inr|budget)\s*-\s*\d/i.test(s))
+    throw Error("Negative budget");
+  const amounts = [
+    ...s.matchAll(
+      /(?:₹\s*|rs\.?\s*|inr\s*|budget\s*(?:of|to|is)?\s*|^|[^a-z0-9])([0-9][\d,]*(?:\.\d+)?)(?:\s*(lakhs?|lacs?|crores?|हज़ार|हजार|लाख|करोड़|k\b|l\b|cr\b))?/gi,
+    ),
+  ];
+  const explicit = amounts.filter(
+    (m) => m[2] || /₹|\brs|\binr|budget/i.test(m[0]),
   );
+  const m =
+    explicit.at(-1) ??
+    amounts.find((m) => Number(m[1].replaceAll(",", "")) >= 1000);
   if (!m) return null;
   const raw = m[1].replace(/,$/, "");
   if (

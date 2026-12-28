@@ -46,6 +46,7 @@ import {
   fmt,
   label,
   limitation,
+  direction,
   revise,
   rs,
   start,
@@ -110,7 +111,12 @@ export default function Desk({ b }: { b: Runtime }) {
     [busy, setBusy] = useState(false);
   const [quote, setQuote] = useState(""),
     [search, find] = useState("");
-  const storage = "backed-v2-" + b.manifest.model_version;
+  const storage =
+    "backed-v3-" +
+    b.manifest.model_version +
+    "-" +
+    hash(JSON.stringify(b.manifest.checksums));
+  const activeRequest = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const key = (x: Draft) => x.id + "/" + x.version;
   const draft = history.find((x) => key(x) === version);
@@ -191,6 +197,7 @@ export default function Desk({ b }: { b: Runtime }) {
     }
   }
   function update(patch: Partial<Policy>, description: string) {
+    activeRequest.current++;
     if (!draft) return;
     const x = revise(draft, patch, description);
     if (JSON.stringify(x.terms) === JSON.stringify(draft.terms)) {
@@ -228,6 +235,7 @@ export default function Desk({ b }: { b: Runtime }) {
     examine(alias, "alternative");
   }
   function openDraft(d: Draft) {
+    activeRequest.current++;
     select(key(d));
     show("");
     warn("");
@@ -241,6 +249,7 @@ export default function Desk({ b }: { b: Runtime }) {
       return;
     }
     setBusy(true);
+    const token = ++activeRequest.current;
     warn("");
     try {
       const version = draft?.version ?? 0;
@@ -251,6 +260,7 @@ export default function Desk({ b }: { b: Runtime }) {
         signal: AbortSignal.timeout(11000),
       });
       const data = await res.json();
+      if (token !== activeRequest.current) return;
       if (!res.ok || data.version !== version) throw Error();
       const i: Intent = data.intent;
       if (!draft) {
@@ -324,7 +334,7 @@ export default function Desk({ b }: { b: Runtime }) {
   const alert = error && (
     <div className="error" role="alert">
       {error}{" "}
-      <button className="link" onClick={() => ask(true)}>
+      <button type="button" className="link" onClick={() => ask(true)}>
         Try local rules
       </button>
     </div>
@@ -623,7 +633,17 @@ export default function Desk({ b }: { b: Runtime }) {
                 </button>
               </section>
               <section className="panel limits">
+                {!plan.reason && (
+                  <>
+                    <h3>Suggested content</h3>
+                    <p>{direction(draft)}</p>
+                  </>
+                )}
                 <h3>Planning assumptions</h3>
+                <p>
+                  Next observed post within {b.manifest.event_window_days} days.
+                  Catalog of {b.creators.length} creators.
+                </p>
                 <p>
                   {terms.topics.includes("lifestyle")
                     ? "Lifestyle is a broad content proxy. "

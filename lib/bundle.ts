@@ -18,6 +18,8 @@ export function loadBundle(path: string) {
       version: z.literal(1),
       origin: z.enum(["development", "SMTPD"]),
       model_version: z.string(),
+      event_window_days: z.int().positive().optional(),
+      checksums: z.record(z.string(), z.string()).optional(),
       dataset_sha256: z.string(),
       code_sha: z.string(),
       stages: z.record(z.string(), z.string()),

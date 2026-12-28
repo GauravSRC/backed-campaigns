@@ -574,6 +574,15 @@ textarea::placeholder {
 .limits p {
   margin-top: 10px;
 }
+.limits p + h3 {
+  margin-top: 18px;
+}
+.profile,
+.tablerow,
+.agent,
+.tableend {
+  scroll-margin-block: 110px 170px;
+}
 .limits button {
   margin-top: 15px;
 }

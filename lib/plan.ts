@@ -26,6 +26,16 @@ export const day = (s: string) =>
   });
 export const limitation =
   "Organic post patterns only. Sponsor effects, booking, audience age and geography are unverified.";
+export function direction(d: Draft) {
+  const topic = d.terms.topics[0];
+  if (topic === "lifestyle" && /sunscreen/i.test(d.original))
+    return "Show a morning skincare routine before a day on campus.";
+  if (topic === "technology")
+    return "Demonstrate one product feature in a familiar daily routine.";
+  if (topic === "gaming")
+    return "Show a first playthrough and ask viewers to try the same challenge.";
+  return "Open with a practical question and show the product in use.";
+}
 export type Draft = {
   id: string;
   version: number;
@@ -58,6 +68,14 @@ export function start(
       ...policy(intent.budget ?? 1000000),
       risk: intent.risk ?? "balanced",
       topics: [intent.topic ?? "unknown"],
+      excluded:
+        intent.alias && /exclude|avoid|without/i.test(text)
+          ? [intent.alias]
+          : [],
+      locks:
+        intent.alias && /\b(?:lock|include|pin)\b/i.test(text)
+          ? [intent.alias]
+          : [],
     },
     created: new Date().toISOString(),
     audience,
@@ -186,7 +204,7 @@ export function evidence(b: Runtime, d: Draft, a: Plan) {
       source_ref: source,
       source_type: b.development ? "development" : kind,
       available_at: at,
-      observed_at: kind === "observed" ? at : null,
+      observed_at: kind === "observed" && !b.development ? at : null,
       as_of: b.asOf,
       transformation_id: method,
       model_version: d.model,
@@ -205,13 +223,56 @@ export function evidence(b: Runtime, d: Draft, a: Plan) {
     d.created,
   );
   put("spend", a.spend, "INR", "simulated", "offers", "sum");
+  put(
+    "offers",
+    a.offers,
+    "post options",
+    "inferred",
+    "rules and catalog",
+    "knapsack-v1",
+  );
+  put("utility", a.utility, "risk-adjusted views", "inferred", "offers", "sum");
+  put(
+    "scenario_support",
+    b.shocks.support,
+    "residuals",
+    "inferred",
+    "scenario_model.json",
+    "calibration reservoir",
+    b.shocks.available_at,
+  );
+  put(
+    "catalog",
+    b.creators.length,
+    "creators",
+    "inferred",
+    "creator_snapshots.json",
+    "as-of catalog",
+  );
+  put(
+    "calibration",
+    b.calibration,
+    "log1p views",
+    "inferred",
+    "calibration.json",
+    "CQR",
+    b.calibration.available_at,
+  );
+  put(
+    "scenarios",
+    400,
+    "draws",
+    "simulated",
+    "scenario_model.json",
+    "common keyed draws",
+  );
   put("unspent", a.unspent, "INR", "simulated", "budget,spend", "difference");
   put(
     "views",
     a.views,
     "views",
     "predicted",
-    "models/model.json",
+    p.basis === "model" ? "models/model.json" : "creator_snapshots.json",
     "sum of offer means",
   );
   put(
@@ -359,7 +420,7 @@ export function assessments(b: Runtime, d: Draft, plan: Plan) {
         ? "Trend priority changes the shortlist. Without it, " +
           trendDelta.join(", ") +
           " enter."
-        : "Sampled corpus only. No view uplift applied.",
+        : "Next week in the sampled corpus only. No view uplift applied.",
       support: trend != null,
       preference: p.trend ? "rank topic momentum" : "off",
     },
@@ -401,7 +462,10 @@ export function exportPlan(b: Runtime, d: Draft, plan: Plan) {
     brief: {
       ...d,
       objective: "Cumulative Day 7 views",
-      campaign_window: "Next observed post",
+      campaign_window:
+        "Next observed post within " + b.manifest.event_window_days + " days",
+      content_preferences: direction(d),
+      assumptions: plan.constraints,
       outcome_horizon_days: 7,
     },
     model: d.model,

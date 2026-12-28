@@ -1,4 +1,12 @@
 private/
+backed_private/
+*.sqlite*
+*.mp4
+*.webm
+*.egg-info/
+.github/
+.pytest_cache/
+**/__pycache__/
 .venv/
 .tools/
 ml/
