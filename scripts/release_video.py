@@ -95,7 +95,8 @@ def encode(dest, work, demo, metrics, fixture, site):
     chapter = ImageFont.truetype(str(bold), 22)
     subtitle = ImageFont.truetype(str(regular), 26)
     label = ImageFont.truetype(str(bold), 15)
-    status = "DRAFT   /   FIXTURE" if fixture else "HISTORICAL REPLAY"
+    status = "DRAFT   /   FIXTURE" if fixture else (
+        "LIVE GEMINI" if demo.get("language") == "live" else "LOCAL RULES")
     concat, narration, srt = [], [status], []
     for i, (start, end, title, text) in enumerate(rows, start=1):
         scan(text, "narration")
