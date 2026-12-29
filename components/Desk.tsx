@@ -257,7 +257,7 @@ export default function Desk({ b }: { b: Runtime }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ version, text: original, local }),
-        signal: AbortSignal.timeout(11000),
+        signal: AbortSignal.timeout(18000),
       });
       const data = await res.json();
       if (token !== activeRequest.current) return;
@@ -444,6 +444,7 @@ export default function Desk({ b }: { b: Runtime }) {
             Historical as of {day(b.asOf)} UTC ·{" "}
             {b.development ? "Development fixture" : "SMTPD"} · {draft.source} ·{" "}
             {terms.basis === "model" ? "Model forecast" : "Average comparison"}
+            {!b.development && <> · Model {b.manifest.model_version}</>}
           </div>
           <motion.div
             key={version}
@@ -460,7 +461,11 @@ export default function Desk({ b }: { b: Runtime }) {
                 </span>
               </div>
               <div>
-                <small>Expected Day 7 views</small>
+                <small>
+                  {terms.basis === "model"
+                    ? "Forecast Day 7 views"
+                    : "Recent-average views"}
+                </small>
                 <strong>{plan.reason ? "—" : fmt(plan.views)}</strong>
                 <span>
                   {plan.offers.length} creators ·{" "}
@@ -475,6 +480,19 @@ export default function Desk({ b }: { b: Runtime }) {
                 </button>
               </div>
             </div>
+            {b.comparison && (
+              <aside className="forecast-check">
+                <span>
+                  <b>Mean absolute error</b> · {fmt(b.comparison.model)} views
+                  for the model vs {fmt(b.comparison.recent)} for the recent
+                  average across {fmt(b.comparison.count)} posts. Lower is
+                  better.
+                </span>
+                <a href="/evidence#errors">
+                  Inspect results <ArrowUpRight size={14} />
+                </a>
+              </aside>
+            )}
             {change && (
               <div className="change" role="status">
                 <div>
@@ -1080,6 +1098,13 @@ function Profile({ c, b }: { c: Candidate; b: Runtime }) {
         <p>
           Individual Day 7 interval · nominal 80%, conditional on an observed
           post. Temporal drift can change coverage.
+          {c.upper != null && (c.mean > c.upper || c.mean < c.lower) && (
+            <>
+              {" "}
+              The mean falls outside this range. Separate models estimate the
+              mean and the interval. Check the recent average before booking.
+            </>
+          )}
         </p>
       </div>
       <h3>{label(verdict.state)}</h3>

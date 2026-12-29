@@ -1,15 +1,20 @@
 {
   "submission_zip_ready": false,
-  "development_fixture": true,
-  "zip_bytes": 3929340,
-  "zip_sha256": "f5d3f180ab8800b168015519a56b6eaf1bc3211f8f37931a1b5fdfc6128f5070",
+  "development_fixture": false,
+  "zip_bytes": 4641133,
+  "zip_sha256": "40b953d8451a51dd67419d6c0c7172aa6d2b4b7e728046d3deda25eee06b8826",
   "pdf_pages": 5,
   "duration_seconds": 120.0,
-  "mp4_sha256": "d16c98299cb91d5f6ec7e8d915e9bb279b0fe2fc5cfbb3aa965d9a216f04ff59",
+  "mp4_sha256": "674516ee769901bdadded1cefac676fa5ddb0084f4091b06f59bf219c9c67567",
+  "model_version": "23022b38721af3a8",
+  "video_url_verified": false,
   "contents": {
-    "README_SUBMISSION.txt": "411d4dd004e8b86aa289e6bc0738b062d3f50397e6618eab71deccede329d66d",
-    "outlier_Backed_EnCode2027.pdf": "2a4f2492e9ecb22ffdadd5acc322c7c90db4f6082e176e94a66360888e4448c3",
-    "evidence.md": "29229133ae7703154ad17b22edd9d1864fe8823f12403e61929afea0ccbf03f7",
-    "outlier_Backed_demo_120s.mp4": "d16c98299cb91d5f6ec7e8d915e9bb279b0fe2fc5cfbb3aa965d9a216f04ff59"
+    "README_SUBMISSION.txt": "a4f748f9cddcfa20627199b8aa7cb654d033a35f8ecd6d42b346de0e55dfb262",
+    "outlier_Backed_EnCode2027.pdf": "b15d3e7e1bab029962b01678c23120340c7c7be170d8c26fe194e304ee7c7adb",
+    "evidence.md": "2944e9b3689bdd444c98387477ead4d9b7dba364b9198c018a27b477346cb914",
+    "links.json": "278f481cbb1d7ccff6600ccf21e89f9268eb67d95dd123ce500e22da7dc20164",
+    "reproduction.md": "26fb69c717edfec9d44e1485f2bcd9d57c19f96e67e220ed2e0d2daa67025c26",
+    "outlier_Backed_demo_120s.srt": "ec35942704e8a6804a74fc482bfbbe573a721433f0fb1009ebb29913ec45ed13",
+    "outlier_Backed_demo_120s.mp4": "674516ee769901bdadded1cefac676fa5ddb0084f4091b06f59bf219c9c67567"
   }
 }

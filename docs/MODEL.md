@@ -2,7 +2,11 @@
 
 The decision is made before a creator's next post is known. The target is the first observed post's cumulative Day 7 views, conditional on observing that post in the supported search window. The window and counts come from `data_readiness.json`. [The data notes](DATA.md) explain how the publication calendar, aliases and mature histories are built. The production run requires real SMTPD trajectories and later public-status hydration.
 
-## Reproduce a run
+## Reproduce the measured model
+
+Start with [the executed adaptive protocol](ADAPTIVE_CALENDAR_PROTOCOL.md) and its [supplement](../notebooks/02_adaptive_calendar_recovery.ipynb). The procedure below describes the original design and optional experiments. Its single continuous calendar check blocked on the measured cohort.
+
+## Original design
 
 1. Use the [standalone Kaggle notebook](../notebooks/01_backed_train_evaluate_export.ipynb) with the exact development commit in the generated runbook. Enable Internet, check remaining free allowances and attach both secrets. Keep the notebook and all checkpoints private.
 2. Choose CPU metadata mode by default. The optional `text_fusion` path also installs the frozen encoder dependencies. Only sanitized **prior** titles enter the encoder. Batched vectors stay in the private cache. A PCA projection of up to 12 components fits on observed training rows alone. Public snapshots contain component scores and no raw titles or encoder vocabulary. The ablation fits an additional metadata model on identical rows. No contemporaneous thumbnail or creative-preview model is used.

@@ -1,5 +1,6 @@
 {
   "repository": "https://github.com/GauravSRC/backed-campaigns",
   "application": "https://backed-campaigns.vercel.app",
-  "video": null
+  "video": null,
+  "evidence": "https://backed-campaigns.vercel.app/evidence"
 }

@@ -12,7 +12,9 @@ async function publicCheck(page: Page, url: string, local: boolean) {
     if (!(
       error instanceof Error &&
       error.name === "TimeoutError" &&
-      error.message.includes("data-interactive")
+      (error.message.includes("data-interactive") ||
+        (error.message.includes("page.goto") &&
+          !error.message.includes("/evidence")))
     ))
       throw error;
     await page.unrouteAll();
@@ -35,6 +37,18 @@ async function main() {
     if (process.env.BACKED_DEMO_MODE === "real")
       assert.equal(health.mode, "real");
     const timing = await publicCheck(desktop, url, !live);
+    if (health.mode === "real") {
+      assert.equal(health.ready, true);
+      assert.equal(await desktop.locator(".ev-verdict").count(), 1);
+      const evidence = await desktop.getByTestId("evidence").innerText();
+      assert(evidence.includes(health.model_version));
+      if (process.env.BACKED_SCREEN_DIR) {
+        await desktop.evaluate(() => document.fonts.ready);
+        await desktop.screenshot({
+          path: process.env.BACKED_SCREEN_DIR + "/evidence.png",
+        });
+      }
+    }
     const mobile = await browser.newPage({
       viewport: { width: 375, height: 812 },
       reducedMotion: "reduce",

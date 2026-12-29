@@ -75,7 +75,15 @@ export function openRuntime() {
   const b = loadBundle(path);
   if (b.development !== path.endsWith("development"))
     throw Error("Bundle mode mismatch");
+  const results = b.development ? null : read(path, "metrics.json").full;
   return {
+    comparison: results
+      ? {
+          model: results.model.mae as number,
+          recent: results.average.mae as number,
+          count: results.model.n as number,
+        }
+      : null,
     creators: score(b.catalog, b.model, b.calibration.correction),
     shocks: b.shocks,
     asOf: b.catalog.as_of,

@@ -1,101 +1,116 @@
 # Backed
 
-**Creator campaign decisions backed by evidence.** Built by Gaurav Singh for team outlier, EnCode 2027 · Spend It Right.
+**Choose a creator mix, challenge it, and see what a smaller budget buys.**
 
-[Open the planner](https://backed-campaigns.vercel.app) · [Inspect the evidence](https://backed-campaigns.vercel.app/evidence) · [Check release readiness](release_status.json) · [Train and release](docs/MANUAL_ACTIONS.md)
+[Open the planner](https://backed-campaigns.vercel.app) · [Inspect evidence](https://backed-campaigns.vercel.app/evidence) · [Five-page report](submission/outlier_Backed_EnCode2027.pdf) · [Source](https://github.com/GauravSRC/backed-campaigns) · [Demo transcript](submission/outlier_Backed_demo_120s.txt) <!-- demo-link -->
 
-## Try the decision loop
+**Spend It Right** · EnCode 2027 · IIT Guwahati / Live2.ai · **outlier** · Gaurav Singh
 
-Start with “We are launching a sunscreen for college students with ₹10 lakh.” Build the plan and inspect a creator’s previous posts, typical outcome and individual interval. Use **Why not this creator?** to force an alternative into the plan and see the replacements and price sweep. Type “Cut the budget to ₹6 lakh.” Review the changes and approve that version. Download JSON with its evidence, or print the approved plan to PDF.
+A large following tells a manager little about which combination of creators fits a budget, what could go wrong, or who would lose a booking if the brief changes. Backed makes those trade-offs inspectable before approval. It uses anonymous historical YouTube examples and simulated fees. Use fictional briefs only.
 
-The site labels its catalog at the top of every page. **Demo data** means constructed software examples. **Historical data** requires a separately validated SMTPD run. Use fictional briefs only. Free-tier Gemini inputs may be used to improve Google services. Approval is local to the current browser and has no financial effect.
+![A sunscreen plan showing the budget, forecast, scenario range and comparison with the recent average](docs/planner.png)
 
-## Research status
+## Try it in one minute
+
+1. Enter **“We are launching a sunscreen for college students with ₹10 lakh.”** Check the inferred topic and ceiling. The archive cannot verify student demographics.
+2. Open a creator. Compare the forecast, recent observations and individual range. **Compare recent average** re-solves the plan using the simpler estimate.
+3. Choose **Why not this creator?** to force a booking under the same rules. Inspect displaced offers, unspent cash and the cost of the change.
+4. Type **“Cut the budget to ₹6 lakh.”** Adjust quotes, locks, exclusions or review limits. Changes clear approval. Confirm the revised plan, export JSON with its evidence or print to PDF. Approval stays in this browser and makes no payment.
+
+**Trend Scout** uses supported topic momentum to order the shortlist. **Influencer Intel** compares the model with prior posts. **Campaign Auditor** flags sparse or volatile histories for review. These checks can change a decision. They cannot establish fraud.
+
+## What the historical test showed
 
 <!-- results:start -->
 
-Training commit `c3601836045c2585f8dcd1c0f902cbeeb21f9536`. Day 7 cumulative organic views, conditional on an observed post.
+**Recent averages made smaller errors than Ridge.** Across 4,412 later posts, the trained model missed by 149,454 views on average. The recent average missed by 55,972. Ridge ranked the outcomes somewhat better, with no established statistical significance.
 
-| Cohort | Predictor | n | log MAE | RMSLE | raw MAE | Spearman |
+| Test population | Estimate | Posts | MAE in views | Log MAE | RMSLE | Spearman |
 |---|---|---:|---:|---:|---:|---:|
-| Full | Trained | 4,412 | 1.954 | 2.240 | 149,454.0 | 0.854 |
-| Full | Recent | 4,412 | 0.935 | 1.405 | 55,972.5 | 0.835 |
-| Full | Ridge | 4,412 | 1.954 | 2.240 | 149,454.0 | 0.854 |
-| Common | Trained | 31 | 2.027 | 2.301 | 159,699.0 | 0.874 |
-| Common | Recent | 31 | 0.951 | 1.267 | 17,799.2 | 0.898 |
-| Common | Gemini | 31 | 0.912 | 1.236 | 18,035.4 | 0.892 |
+| Full | Ridge | 4,412 | 149,454.0 | 1.954 | 2.240 | 0.854 |
+| Full | Recent average | 4,412 | 55,972.5 | 0.935 | 1.405 | 0.835 |
+| Common | Ridge | 31 | 159,699.0 | 2.027 | 2.301 | 0.874 |
+| Common | Recent average | 31 | 17,799.2 | 0.951 | 1.267 | 0.898 |
+| Common | Gemini | 31 | 18,035.4 | 0.912 | 1.236 | 0.892 |
 
-Gemini completed 31 of 32 attempts. Common rows are successful guesses only.
-Individual coverage 83.7% against 80% nominal. Mean width 92,064.9 views and interval score 368,758.8.
+Gemini 3.1 Flash Lite returned 31 usable guesses for 32 sampled posts. One transport failure and the small sample limit interpretation. The recent estimate uses up to five mature posts and falls back to a frozen prior without history.
 
-| Ceiling | Policy | Cutoffs | Total spend | Observed views | Delivery observed | W / T / L |
-|---|---|---:|---:|---:|---:|---:|
-| ₹10,00,000 | Downside | 2 | ₹8,00,000 | 414,937 | 83.3% | 2 / 0 / 0 |
-| ₹10,00,000 | Most followed | 2 | ₹8,10,000 | 192,003 | 83.3% | 0 / 2 / 0 |
-| ₹10,00,000 | Recent | 2 | ₹8,23,000 | 446,543 | 85.7% | 2 / 0 / 0 |
-| ₹10,00,000 | Point | 2 | ₹8,00,000 | 414,937 | 83.3% | 2 / 0 / 0 |
-| ₹6,00,000 | Downside | 2 | ₹5,65,000 | 89,156 | 75.0% | 1 / 0 / 1 |
-| ₹6,00,000 | Most followed | 2 | ₹5,72,000 | 178,047 | 75.0% | 0 / 2 / 0 |
-| ₹6,00,000 | Recent | 2 | ₹5,38,000 | 279,226 | 75.0% | 1 / 0 / 1 |
-| ₹6,00,000 | Point | 2 | ₹5,65,000 | 89,156 | 75.0% | 1 / 0 / 1 |
+**Calibration.** The nominal 80% individual ranges contained 3,691 of 4,412 outcomes (83.66%). Their mean width was 92,065 views. Separate LightGBM quantiles and Ridge means can disagree. Ridge exceeded the upper estimate on 3,105 rows. Portfolio ranges simulate correlated and independent shocks. They have no calibrated campaign coverage.
 
-The replay compares observed yield with the archived subscriber ranking at the same ceiling. Subscriber snapshot timing is unknown. Fees are simulated. Missing delivery contributes no observed views. This sampled archive cannot establish actual delivery or sponsorship effects.
+**Replay.** Each cell below totals observed views over two historical decisions with the same ceiling per decision. An absent post adds zero to observed yield. Missing observations cannot prove non-delivery.
+
+| Ceiling | Downside-aware | Most followed | Recent average |
+|---|---:|---:|---:|
+| ₹10 lakh | 414,937 | 192,003 | **446,543** |
+| ₹6 lakh | 89,156 | 178,047 | **279,226** |
+
+Recent averages led both comparisons. The downside policy beat follower rank at ₹10 lakh and trailed at ₹6 lakh. Removing trend left observed totals unchanged. Two dates cannot support reliable bootstrap inference. Fees and availability are simulated, subscriber-rank snapshot timing is unknown, and sponsorship lift remains unmeasured.
 
 <!-- results:end -->
 
-## Run locally
+## Where the numbers come from
 
-Use Node 22.x with npm. No key is needed to try the local rules and development catalog.
+[SMTPD](https://huggingface.co/datasets/zw773577332/SMTPD) provides daily trajectories. Later YouTube Data API v3 lookups supplied publication metadata for 64,441 public posts from 5,468 creators. We predict cumulative organic **Day 7 views on the first observed post in the following seven days**, conditional on observing a post. Earlier outcomes become usable after eight days.
+
+| Phase | Decision cutoffs in UTC | Examples |
+|---|---|---:|
+| Train | 16 and 23 Nov 2023 | 4,172 |
+| Tune | 17 Dec 2023 | 3,119 |
+| Calibrate | 1 Jan 2024 | 2,225 |
+| Test | 18 and 30 Jan 2024 | 4,412 |
+
+The longest continuous run was 15 days. The initial notebook blocked. A [retrospective search](docs/ADAPTIVE_CALENDAR_PROTOCOL.md) found complete windows in separate runs with maturity gaps intact. Choosing supported dates using later activity can bias the test. Archive curation, repeated creators and surviving public posts also limit generalization.
+
+Ridge had the lowest tuning RMSE among the trained candidates (646,648 vs 708,017 and 774,752 for two Tweedie models). The separate recent average already achieved 307,588 on tuning. The test did not select a replacement. [Manifest](artifacts/production/manifest.json) · [Metrics and slices](artifacts/production/metrics.json) · [Judge Q&A](docs/JUDGE_QA.md)
+
+## How decisions work
+
+```mermaid
+flowchart LR
+  A[Fictional brief] --> B[Gemini or local rules]
+  B --> C[Validated constraints]
+  D[SMTPD and publication metadata] --> E[Offline training and calibration]
+  E --> F[Anonymous forecasts and intervals]
+  F --> G[Trend Scout, Influencer Intel, Campaign Auditor]
+  G --> H[Discrete budget solver]
+  C --> H
+  H --> I[Plan and alternatives]
+  I -->|Revise| C
+  I --> J[Explicit approval and export]
+```
+
+Next.js and TypeScript serve the compact Python-trained model on Node. The browser solves the plan and stores versions. A dynamic program maximizes the sum of `mean − λ × max(0, mean − lower)` over a shortlist of up to 60 creators. Balanced λ is 0.4. Default limits are 30% per creator and 25% combined review spend. [Allocation details](docs/ALLOCATION.md) explain quote rounding and the price sweep.
+
+Gemini interprets a brief through a strict schema. The app checks the stated budget and aliases and requires explicit approval. Direct controls remain available when interpretation fails. The server holds the API key. A 12-request per minute counter runs per server instance and can reset or scale out. Distributed abuse protection would require additional controls. Avoid confidential briefs or identifying data.
+
+## Run and verify
+
+With Node 22.x and npm, run the following from the repository root. Model `23022b38721af3a8` is included.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). For language interpretation, set GEMINI_API_KEY and GEMINI_MODEL in an ignored .env.local file. The default model is gemini-3.1-flash-lite. The server never needs YOUTUBE_API_KEY. Set BACKED_DEMO_MODE to development or real to require a particular bundle, or leave it unset to prefer an installed production bundle.
-
-## Architecture
-
-| Component | Responsibility |
-| --- | --- |
-| [Data and temporal protocol](docs/DATA.md) | Verify the exact archive, quarantine conflicts, retrieve only public event metadata and build as-of histories. |
-| [Training and inference](docs/MODEL.md) | Compare supervised mean heads, fit quantiles, freeze, calibrate, test and export anonymous numeric trees or coefficients. |
-| [Decision engine](docs/ALLOCATION.md) | Apply topic priority, review caps and downside preference. Use one exact allocation engine for alternatives and historical replay. |
-| [Application](docs/ARCHITECTURE.md) | Next.js scores the catalog on the server. Browser revisions recompute with the same predictions and common scenario draws. A server route validates bounded language intents. |
-| [Release](docs/RELEASE.md) | Check file identities, metrics, chronology, parity and UI. Record the running application and generate the report, captions and submission ZIP. |
-
-There is no database, hosted Python worker, creator outreach or live social crawl. The client uses anonymous aliases and original abstract SVG artwork. The Git history [guard](docs/COMMIT_PLAN.md) counts all ancestors and reserves one model and one final release commit.
-
-## Verify
-
-See the [development verification record](docs/VERIFICATION.md) for the measured local checks and their scope.
+Open [localhost:3000](http://localhost:3000). Local rules work without credentials. For live interpretation set `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.1-flash-lite` in an untracked `.env.local`. Set `BACKED_DEMO_MODE=real` to require the production bundle. The linked Vercel project uses those three server variables. [Health](https://backed-campaigns.vercel.app/api/health) reports the active mode and version.
 
 ```sh
+python -m pip install -r requirements-release.txt
+python -m pip install --no-deps -e .
+python -m pytest -q
 npm run verify
-npm run parity -- artifacts/development
+npm run parity -- artifacts/production
 npm run build
 npx playwright install chromium
 npm run e2e
-npm run bench -- artifacts/development
-npm run smoke -- https://backed-campaigns.vercel.app
 ```
 
-The locked Python 3.11 environment uses [uv](https://docs.astral.sh/uv/). On Windows the preflight prepares the project environment and browser. On Linux or macOS use .venv/bin/python for the test command.
+Use Python 3.11 in a virtual environment. [CI](https://github.com/GauravSRC/backed-campaigns/actions) checks history, source compatibility, the measured archive, prediction errors, parity, build and browser journeys. Tests require no provider credentials.
 
-```powershell
-python scripts/launch.py --preflight
-.venv\Scripts\python.exe -m pytest -q
-python scripts/launch.py --fixture
-```
+For authorized fresh training use the [adaptive recovery notebook](notebooks/02_adaptive_calendar_recovery.ipynb) and [protocol](docs/ADAPTIVE_CALENDAR_PROTOCOL.md). The [original template](notebooks/01_backed_train_evaluate_export.ipynb) records the earlier design. Published historical metrics remain reproducible offline. Fresh metadata or model responses can differ.
 
-The fixture release is always a draft. The generator writes into submission/ and keeps the large recording and ZIP out of Git. The editable report source is [scripts/release_report.py](scripts/release_report.py). It includes all pages and citations. The [demo timeline](scripts/release_video.py) follows a single plan through approval. Only the verified final release should be submitted.
+## Presentation and credit
 
-## Reproduce the real experiment
+[Report](submission/outlier_Backed_EnCode2027.pdf) · [Two-minute walkthrough captions](submission/outlier_Backed_demo_120s.srt) · [Release status](release_status.json) · [Packaging instructions](docs/RELEASE.md)
 
-Use [the standalone notebook](notebooks/01_backed_train_evaluate_export.ipynb) and the [account checklist](docs/MANUAL_ACTIONS.md). To regenerate the private Windows handoff on a clean published development revision, run the following command before model import.
-
-```powershell
-.venv\Scripts\python.exe scripts/handoff.py --site-url https://backed-campaigns.vercel.app
-```
-
-Review [judge notes](docs/JUDGE_QA.md) for the limits of the study. The [SMTPD paper](https://arxiv.org/abs/2503.04446) and [dataset](https://huggingface.co/datasets/zw773577332/SMTPD) describe the underlying observations. We estimate cumulative Day 7 organic views conditional on observing a next post. The data do not validate age, geography, delivery compliance, sponsorship effects, sales or incremental return. Subscriber information is an archived ranking with unknown snapshot time. The entire pricing schedule and campaign terms are simulated unless a quote is entered.
+Built by **Gaurav Singh**, solo team **outlier**. Data credit to Xu et al., [SMTPD, CVPR 2025](https://arxiv.org/abs/2503.04446). See [data and retention](docs/DATA.md), [model notes](docs/MODEL.md) and [architecture](docs/ARCHITECTURE.md). The model uses anonymous historical features. No creator media, raw API responses or private caches belong in the submission.

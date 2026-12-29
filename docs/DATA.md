@@ -92,6 +92,8 @@ independently of YouTube's services.
 
 ## Chronology and support gates
 
+The rules below describe the first attempt. The longest run lasted 15 days. The released model instead uses [the subsequent adaptive search](ADAPTIVE_CALENDAR_PROTOCOL.md) across six complete prediction windows. See that record for the selection limitations and actual dates.
+
 1. Expand along fixed creator prefixes of 30,000 posts, 60,000 posts,
    then all valid repeated groups. Include the entire group crossing a
    boundary. Stop at the first sufficient prefix. Support uses publication

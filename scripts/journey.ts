@@ -10,7 +10,7 @@ export async function prepare(page: Page, url: string, local: boolean) {
         postData: JSON.stringify({ ...data, local: true }),
       });
     });
-  await page.goto(url, { waitUntil: "load", timeout: 60000 });
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.getByLabel("Campaign brief").waitFor();
   await page.waitForSelector("body[data-interactive=true]");
   await page.evaluate(() => document.fonts.ready);
@@ -101,7 +101,10 @@ export async function check(page: Page, url: string, local: boolean) {
       () => document.documentElement.scrollWidth <= innerWidth + 1,
     ),
   );
-  await page.goto(new URL("/evidence", url).href);
+  await page.goto(new URL("/evidence", url).href, {
+    waitUntil: "domcontentloaded",
+    timeout: 60000,
+  });
   await page.getByTestId("evidence").waitFor();
   assert(
     await page.evaluate(

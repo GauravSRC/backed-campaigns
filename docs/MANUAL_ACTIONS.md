@@ -1,5 +1,7 @@
 # Manual actions for outlier
 
+**Measured release.** Training and hydration are complete. Keep the original checkpoints private. For an authorized replication, see [the adaptive protocol](ADAPTIVE_CALENDAR_PROTOCOL.md). The older setup steps below describe the initial design. Check [release status](../release_status.json) before spending quota.
+
 The notebook and public app are different environments. Only the private training environment needs YouTube. The generated Windows guide contains the exact pinned notebook, configuration digest, commands, package versions and checkout locations. Keep the local guide and all private outputs off GitHub.
 
 ## Before spending any quota

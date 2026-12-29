@@ -1,28 +1,28 @@
-DRAFT   /   FIXTURE
+LIVE GEMINI
 
 00:00:00   /   The brief
-Saved interpretation. I have ₹10 lakh for a student sunscreen launch. Who should get a booking?
+Live Gemini. I have ₹10 lakh for a student sunscreen launch. Who should get a booking?
 
 00:00:07   /   A first plan
-The plan spends ₹9,97,000 at simulated rates. Historical topics cannot verify audience age.
+The plan spends ₹9,36,000 at simulated rates. Historical topics cannot verify audience age.
 
 00:00:15   /   Evidence
-Open a creator to trace the evidence. Earlier posts have to mature before their outcomes can be used.
+Influencer Intel compares Ridge with recent posts. We wait eight days to use Day 7 views. The forecast assumes a next organic post.
 
 00:00:25   /   Day 7 views
-Compare the forecast with the creator’s own recent average. The individual range shows how noisy a single post can be.
+Ridge had the lowest tuning RMSE among trained models. The individual 80% ranges covered 83.66% of test posts.
 
 00:00:35   /   The trade-off
-A promising topic in the archive can point one way. A narrow history or a sudden jump can still warrant review.
+Trend Scout ranks topics. Campaign Auditor flags volatile histories for review. A flag alone cannot establish fraud.
 
 00:00:45   /   The decision
-Views matter, but the spending rule also respects downside preferences, concentration limits and review exposure.
+The solver discounts downside risk and caps both per-creator spend and total review exposure. We can change these limits.
 
 00:00:55   /   A challenge
-Why didn’t C012 make the plan? Require a booking and solve again under the same ceiling.
+Why didn’t C104 make the plan? Require a booking and solve again under the same ceiling.
 
 00:01:04   /   Displacement
-Displaces C018, C019. Adds C012, C009.
+Displaces C1042. Adds C104.
 
 00:01:12   /   Scenarios
 Compare spend and expected views. The range comes from campaign scenarios and carries no coverage guarantee.
@@ -30,14 +30,14 @@ Compare spend and expected views. The range comes from campaign scenarios and ca
 00:01:20   /   A revision
 Now cut the ceiling to ₹6 lakh. Keep the campaign direction and constraints in place.
 
-00:01:30   /   New version
-The new mix spends ₹5,95,000 and estimates 804,680 organic views. This version needs its own approval.
+00:01:29   /   New version
+The new mix spends ₹5,73,000 and estimates 178,848 organic views. Archived views cannot establish sponsor lift.
 
-00:01:40   /   The test
-The real chronological test, recent-average comparison and Gemini guesses are pending.
+00:01:38   /   The test
+On 4,412 later posts, Ridge missed by 149,454 views on average. Recent averages missed by 55,972. Gemini covered only 31 shared posts.
 
-00:01:48   /   The replay
-Interval coverage and same-budget replay need an accepted real bundle. These screens are a walkthrough.
+00:01:45   /   The replay
+Two dates only. The downside plan beat follower rank at ₹10 lakh and trailed at ₹6 lakh. Recent averages led at both budgets.
 
-00:01:55   /   Approval
-Approve and export this version. Backed by outlier   /   backed-campaigns.vercel.app
+00:01:54   /   Approval
+Approve this version and export its evidence. Backed by outlier   /   backed-campaigns.vercel.app

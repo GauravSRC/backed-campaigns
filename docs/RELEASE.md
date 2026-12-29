@@ -1,5 +1,7 @@
 # Release and recovery
 
+The published artifact uses the [adaptive calendar protocol](ADAPTIVE_CALENDAR_PROTOCOL.md). For an authorized reproduction, use the [clean recovery notebook](../notebooks/02_adaptive_calendar_recovery.ipynb). The original template blocked before training. The first model release is already on main. Do not repeat the import on an installed release.
+
 Run from the repository root on Node 22 with Python 3.11 and uv available. The launcher locates the project virtual environment, installs the pinned release requirements, checks npm’s installed lock against the project lock, uses `npm ci` when needed and installs Chromium. It runs the finalizer with the environment's own Python. A prepared environment can also run `python scripts/finalize.py` directly.
 
 ## Prove the toolchain

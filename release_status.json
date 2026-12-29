@@ -8,15 +8,13 @@
   "portfolio_replay_complete": true,
   "code_complete": true,
   "parity_passed": true,
-  "deployment_verified": false,
+  "deployment_verified": true,
   "development_deployment_verified": false,
-  "live_language_verified": false,
+  "live_language_verified": true,
   "report_final": false,
-  "video_final": false,
+  "video_final": true,
   "submission_zip_ready": false,
   "pending_manual_actions": [
-    "Deploy the trained commit on Vercel. Run assets with --site-url.",
-    "Verify a successful live Gemini interpretation with a fictitious public brief.",
     "Upload the generated real demo. Run links with both public URLs and --commit --push.",
     "Check logged-out access, solo eligibility and Unstop limits before submitting."
   ]

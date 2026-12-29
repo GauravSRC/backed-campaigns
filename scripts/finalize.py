@@ -156,6 +156,7 @@ def render(args, bundle, work, manifest, metrics):
         check_link(REPO)
         check_link(site)
         require(urlsplit(site).path in ("", "/") and not urlsplit(site).query, "Use the deployed app root URL")
+        os.environ["BACKED_SCREEN_DIR"] = str(work)
         smoke = npm("smoke", site, "--live", capture=True)
         require(smoke["mode"] == ("development" if args.fixture else "real"), "Deployment mode mismatch")
         deployed = True
@@ -204,6 +205,13 @@ def render(args, bundle, work, manifest, metrics):
     mark(args.fixture, deployed, live, True, ready)
     if args.phase == "links":
         require(ready, "Live language or public deployment unavailable. Draft only.")
+        if args.commit:
+            page = ROOT / "README.md"
+            text = page.read_text(encoding="utf8")
+            marker = "<!-- demo-link -->"
+            link = f"[Watch the two-minute demo](<{video}>)"
+            require(text.count(marker) == 1 or link in text, "Review README video link")
+            save(page, text.replace(marker, link))
     if site:
         print("Application", site)
     if video:

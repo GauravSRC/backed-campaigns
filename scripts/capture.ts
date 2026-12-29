@@ -65,23 +65,28 @@ async function main() {
               ?.dataset.version,
           ) > n,
         first.version,
-        { timeout: 9500 },
+        { timeout: 18500 },
       )
       .catch(async () => page.getByText("Cut to ₹6 lakh").click());
     const revised = await values(page);
     assert(revised.spend <= 600000);
     await at(93);
     await scroll(280);
-    await at(99);
+    await at(98);
     await page.getByRole("link", { name: "Evidence" }).click();
     await page.getByTestId("evidence").waitFor();
-    await at(107);
-    await scroll(440);
-    await at(112);
+    await at(105);
+    await page
+      .locator("#replay")
+      .evaluate((el) =>
+        el.scrollIntoView({ behavior: "smooth", block: "start" }),
+      )
+      .catch(async () => scroll(440));
+    await at(113);
     await page.goto(url);
     await page.getByText("Resume last plan").click();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await at(115);
+    await at(114);
     await approve(page);
     await at(120.3);
     await ctx.close();

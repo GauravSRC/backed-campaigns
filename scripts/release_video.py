@@ -48,29 +48,35 @@ def script(demo, metrics, fixture, site):
     else:
         coverage = metrics["interval"]["coverage"]
         llm = metrics["llm"]
-        replay = next(row for row in metrics["replay"] if row["budget"] == 1_000_000 and row["policy"] == "downside")
+        full = metrics["full"]
+        def replay(budget, policy):
+            return next(r["views"] for r in metrics["replay"] if r["budget"] == budget and r["policy"] == policy)
+        beats = [replay(b, "downside") > replay(b, "followers") for b in (1_000_000, 600_000)]
+        require(beats == [True, False] and all(replay(b, "recent") > replay(b, "downside")
+                for b in (1_000_000, 600_000)), "Review replay narration for this model.")
         checks = [
-            f'Temporal test against recent averages. {llm["completed"]} common Gemini rows. Individual 80% ranges covered {coverage:.1%}.',
-            f'₹10 lakh outcomes versus follower rank. {replay["wins"]} wins, {replay["ties"]} ties, {replay["losses"]} losses. Prices are simulated.',
+            f'On {full["model"]["n"]:,} later posts, Ridge missed by {full["model"]["mae"]:,.0f} views on average. Recent averages missed by {full["average"]["mae"]:,.0f}. Gemini covered only {llm["completed"]} shared posts.',
+            'Two dates only. The downside plan beat follower rank at ₹10 lakh and trailed at ₹6 lakh. Recent averages led at both budgets.',
         ]
-    method = "Live Gemini" if demo.get("language") == "live" else "Saved interpretation"
+    method = "Live Gemini" if demo.get("language") == "live" else "Local rules"
     revised = (f' and estimates {demo["revised_views"]:,.0f} organic views'
                if demo.get("revised_views") is not None else "")
     rows = [
         (0, "The brief", f"{method}. I have ₹10 lakh for a student sunscreen launch. Who should get a booking?"),
         (7, "A first plan", f'The plan spends {money(demo["spend"])} at simulated rates. Historical topics cannot verify audience age.'),
-        (15, "Evidence", "Open a creator to trace the evidence. Earlier posts have to mature before their outcomes can be used."),
-        (25, "Day 7 views", "Compare the forecast with the creator’s own recent average. The individual range shows how noisy a single post can be."),
-        (35, "The trade-off", "A promising topic in the archive can point one way. A narrow history or a sudden jump can still warrant review."),
-        (45, "The decision", "Views matter, but the spending rule also respects downside preferences, concentration limits and review exposure."),
+        (15, "Evidence", "Influencer Intel compares Ridge with recent posts. We wait eight days to use Day 7 views. The forecast assumes a next organic post."),
+        (25, "Day 7 views", "Check the recent average and the individual range." if fixture else
+         f'Ridge had the lowest tuning RMSE among trained models. The individual 80% ranges covered {coverage:.2%} of test posts.'),
+        (35, "The trade-off", "Trend Scout ranks topics. Campaign Auditor flags volatile histories for review. A flag alone cannot establish fraud."),
+        (45, "The decision", "The solver discounts downside risk and caps both per-creator spend and total review exposure. We can change these limits."),
         (55, "A challenge", f"Why didn’t {alias} make the plan? Require a booking and solve again under the same ceiling."),
         (64, "Displacement", displacement or "Inspect how forcing a booking changes the other offers."),
         (72, "Scenarios", "Compare spend and expected views. The range comes from campaign scenarios and carries no coverage guarantee."),
         (80, "A revision", "Now cut the ceiling to ₹6 lakh. Keep the campaign direction and constraints in place."),
-        (90, "New version", f'The new mix spends {money(demo["revised_spend"])}{revised}. This version needs its own approval.'),
-        (100, "The test", checks[0]),
-        (108, "The replay", checks[1]),
-        (115, "Approval", f"Approve and export this version. Backed by outlier   /   {address}"),
+        (89, "New version", f'The new mix spends {money(demo["revised_spend"])}{revised}. Archived views cannot establish sponsor lift.'),
+        (98, "The test", checks[0]),
+        (105, "The replay", checks[1]),
+        (114, "Approval", f"Approve this version and export its evidence. Backed by outlier   /   {address}"),
     ]
     for i, (start, title, text) in enumerate(rows):
         end = rows[i + 1][0] if i + 1 < len(rows) else 120

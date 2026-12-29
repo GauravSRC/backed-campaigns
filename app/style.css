@@ -435,6 +435,24 @@ textarea::placeholder {
   margin-top: 9px;
   overflow-wrap: anywhere;
 }
+.forecast-check {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 11px 15px;
+  background: color-mix(in srgb, var(--teal) 7%, var(--panel));
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 12px;
+}
+.forecast-check a {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
 .contextline {
   font-size: 13px;
   color: var(--muted);

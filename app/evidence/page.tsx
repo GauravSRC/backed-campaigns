@@ -184,27 +184,50 @@ function ReplayTable({ rows }: { rows: Replay[] }) {
   );
 }
 
-function ResultsDetail({ m }: { m: Results }) {
+function ResultsDetail({ m, ridge }: { m: Results; ridge: boolean }) {
   const worst = Object.entries(m.slices.history).sort(
     ([, a], [, b]) => b.model.mae - a.model.mae,
   )[0];
   return (
     <>
-      <section className="panel ev-detail">
+      <section id="errors" className="panel ev-detail">
         <h2>Forecast errors</h2>
         <p className="muted">
           Mean absolute error (MAE) is the average difference in views, ignoring
           direction. Lower is better. Spearman measures ranking, with 1
           indicating perfect agreement.
         </p>
-        <ErrorTable data={m.full} />
+        {ridge && (
+          <p>
+            Ridge ranked posts slightly better than the recent average. The
+            difference has no established statistical significance. Ridge had
+            higher absolute error in both views and log views.
+          </p>
+        )}
+        <ErrorTable
+          data={
+            ridge ? { ridge: m.full.ridge, average: m.full.average } : m.full
+          }
+        />
         <h3>Same posts for all three methods</h3>
         <p className="muted">
           {m.llm.model} returned {number(m.llm.completed)} usable estimates from{" "}
           {number(m.llm.requested)} requests. {number(m.llm.failed)} failed. A
           small or selective sample may distort comparisons.
         </p>
-        {m.common && <ErrorTable data={m.common} />}
+        {m.common && (
+          <ErrorTable
+            data={
+              ridge
+                ? {
+                    ridge: m.common.model,
+                    average: m.common.average,
+                    llm: m.common.llm,
+                  }
+                : m.common
+            }
+          />
+        )}
       </section>
       <section className="panel ev-detail">
         <h2>Where the forecast struggles</h2>
@@ -259,8 +282,39 @@ function ResultsDetail({ m }: { m: Results }) {
           </details>
         ))}
       </section>
-      <section className="panel ev-detail">
+      <section id="replay" className="panel ev-detail">
         <h2>Historical spending replay</h2>
+        <p>
+          Only two decisions per budget support these totals. A reliable
+          bootstrap comparison needs more dates. Removing Trend Scout left the
+          observed totals unchanged at both budgets.
+        </p>
+        <div className="ev-summary">
+          {m.replay
+            .filter((r) => r.policy === "downside")
+            .map((r) => {
+              const match = (policy: string) =>
+                m.replay.find(
+                  (x) => x.policy === policy && x.budget === r.budget,
+                );
+              return (
+                <div key={r.budget}>
+                  <h3>₹{r.budget / 100000} lakh · observed views</h3>
+                  {["recent", "downside", "followers"].map((k) => {
+                    const row = match(k);
+                    return (
+                      row && (
+                        <div key={k} className="row between">
+                          <span>{names[k]}</span>
+                          <b>{number(row.views)}</b>
+                        </div>
+                      )
+                    );
+                  })}
+                </div>
+              );
+            })}
+        </div>
         <p className="muted">
           Each policy gets the same eligible pool, one post per creator and a
           simulated fee schedule. The comparison uses archived subscriber rank
@@ -311,16 +365,10 @@ export default function EvidencePage() {
   const winner = b.development
     ? null
     : read(runtimeDir(), "manifest.json").selection.winner;
-  const policy = m?.replay.find(
-    (r) => r.budget === 1000000 && r.policy === "downside",
-  );
-  const ranked = m?.replay.find(
-    (r) => r.budget === 1000000 && r.policy === "followers",
-  );
-  const delta = policy && ranked ? policy.views - ranked.views : undefined;
+  const model = winner === "ridge" ? "Ridge" : "Tweedie";
   const cards = [
     {
-      label: "Recent average",
+      label: m ? model + " forecast" : "Recent average",
       icon: ChartNoAxesColumn,
       unit: "Mean absolute error",
       value: m ? number(m.full.model.mae) + " views" : null,
@@ -334,10 +382,10 @@ export default function EvidencePage() {
       label: "Gemini baseline",
       icon: Sparkles,
       unit: "Error on the common sample",
-      value: m?.common ? number(m.common.model.mae) + " views" : null,
+      value: m?.common ? number(m.common.llm.mae) + " views" : null,
       detail: m?.common
-        ? "Gemini error was " +
-          number(m.common.llm.mae) +
+        ? "Recent average error was " +
+          number(m.common.average.mae) +
           " on the same " +
           number(m.common.llm.n) +
           " posts."
@@ -347,7 +395,7 @@ export default function EvidencePage() {
       label: "Individual ranges",
       icon: ScanLine,
       unit: "Observed coverage",
-      value: m ? pct(m.interval.coverage) : null,
+      value: m ? number(100 * m.interval.coverage, 2) + "%" : null,
       detail: m
         ? "Target 80% across " +
           number(m.interval.n) +
@@ -357,20 +405,14 @@ export default function EvidencePage() {
     {
       label: "Spending replay",
       icon: Coins,
-      unit: "Views vs most followed",
-      value:
-        delta === undefined
-          ? null
-          : (delta > 0 ? "+" : "") + number(delta) + " views",
-      detail: policy
-        ? "At a simulated ₹10 lakh ceiling per decision, across " +
-          policy.n +
-          " test windows."
+      unit: "Same pool and simulated fees",
+      value: m ? "Two dates" : null,
+      detail: m
+        ? "Recent averages led at both budgets. The downside plan beat follower rank at ₹10 lakh and trailed at ₹6 lakh."
         : "Replay ₹10 lakh and ₹6 lakh plans against the most followed creators under matching constraints.",
     },
   ];
-  const revision = m ? b.manifest.code_sha : "main";
-  const source = repo + "/blob/" + revision;
+  const source = repo + "/blob/main";
   return (
     <>
       <Header development={b.development} evaluation />
@@ -395,6 +437,25 @@ export default function EvidencePage() {
               " creators."
             : "The planner uses synthetic examples. Real results will appear here after training on public posts."}
         </p>
+        {m && (
+          <section className="ev-verdict">
+            <div>
+              <h2>The recent average had lower error</h2>
+              <p>
+                Mean absolute error in Day 7 views, conditional on observing the
+                next post. Compare the recent average before approving a plan.
+              </p>
+            </div>
+            <div>
+              <span>{model}</span>
+              <strong>{number(m.full.model.mae)}</strong>
+            </div>
+            <div>
+              <span>Recent average</span>
+              <strong>{number(m.full.average.mae)}</strong>
+            </div>
+          </section>
+        )}
         <section className="panel ev-timeline" aria-labelledby="ev-method">
           <div className="row between">
             <h2 id="ev-method">
@@ -416,7 +477,7 @@ export default function EvidencePage() {
                     <span>
                       {p
                         ? day(p.start) +
-                          (p.end !== p.start ? " – " + day(p.end) : "")
+                          (p.end !== p.start ? " & " + day(p.end) : "")
                         : description}
                     </span>
                     {p && (
@@ -429,6 +490,16 @@ export default function EvidencePage() {
               );
             })}
           </ol>
+          {m && (
+            <p className="ev-method">
+              The original calendar check failed. We used six cutoffs across
+              separate runs, each with a complete seven-day search window. Prior
+              labels matured after eight days. Later activity helped select
+              these dates, which can bias results. {model} had the lowest tuning
+              RMSE among supervised candidates. The recent average was a
+              separate benchmark.
+            </p>
+          )}
         </section>
         <section className="ev-cards" aria-label="Evaluation checks">
           {cards.map(({ label, icon: Icon, value, detail, unit }) => (
@@ -447,7 +518,7 @@ export default function EvidencePage() {
             </article>
           ))}
         </section>
-        {m && <ResultsDetail m={m} />}
+        {m && <ResultsDetail m={m} ridge={winner === "ridge"} />}
         <section className="panel ev-detail">
           <h2>What the data can tell us</h2>
           <p>
@@ -478,9 +549,9 @@ export default function EvidencePage() {
             </a>
             <a
               className="ev-link"
-              href={source + "/notebooks/01_backed_train_evaluate_export.ipynb"}
+              href={source + "/docs/ADAPTIVE_CALENDAR_PROTOCOL.md"}
             >
-              Training notebook <ArrowUpRight size={15} />
+              Calendar protocol <ArrowUpRight size={15} />
             </a>
           </div>
           {m && (

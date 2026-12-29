@@ -8,34 +8,40 @@ The project fits two candidate LightGBM Tweedie regressions and a smeared Ridge 
 
 <!-- results:start -->
 
-Training commit `c3601836045c2585f8dcd1c0f902cbeeb21f9536`. Day 7 cumulative organic views, conditional on an observed post.
+**Recent averages made smaller errors than Ridge.** Across 4,412 later posts, the trained model missed by 149,454 views on average. The recent average missed by 55,972. Ridge ranked the outcomes somewhat better, with no established statistical significance.
 
-| Cohort | Predictor | n | log MAE | RMSLE | raw MAE | Spearman |
+| Test population | Estimate | Posts | MAE in views | Log MAE | RMSLE | Spearman |
 |---|---|---:|---:|---:|---:|---:|
-| Full | Trained | 4,412 | 1.954 | 2.240 | 149,454.0 | 0.854 |
-| Full | Recent | 4,412 | 0.935 | 1.405 | 55,972.5 | 0.835 |
-| Full | Ridge | 4,412 | 1.954 | 2.240 | 149,454.0 | 0.854 |
-| Common | Trained | 31 | 2.027 | 2.301 | 159,699.0 | 0.874 |
-| Common | Recent | 31 | 0.951 | 1.267 | 17,799.2 | 0.898 |
-| Common | Gemini | 31 | 0.912 | 1.236 | 18,035.4 | 0.892 |
+| Full | Ridge | 4,412 | 149,454.0 | 1.954 | 2.240 | 0.854 |
+| Full | Recent average | 4,412 | 55,972.5 | 0.935 | 1.405 | 0.835 |
+| Common | Ridge | 31 | 159,699.0 | 2.027 | 2.301 | 0.874 |
+| Common | Recent average | 31 | 17,799.2 | 0.951 | 1.267 | 0.898 |
+| Common | Gemini | 31 | 18,035.4 | 0.912 | 1.236 | 0.892 |
 
-Gemini completed 31 of 32 attempts. Common rows are successful guesses only.
-Individual coverage 83.7% against 80% nominal. Mean width 92,064.9 views and interval score 368,758.8.
+Gemini 3.1 Flash Lite returned 31 usable guesses for 32 sampled posts. One transport failure and the small sample limit interpretation. The recent estimate uses up to five mature posts and falls back to a frozen prior without history.
 
-| Ceiling | Policy | Cutoffs | Total spend | Observed views | Delivery observed | W / T / L |
-|---|---|---:|---:|---:|---:|---:|
-| ₹10,00,000 | Downside | 2 | ₹8,00,000 | 414,937 | 83.3% | 2 / 0 / 0 |
-| ₹10,00,000 | Most followed | 2 | ₹8,10,000 | 192,003 | 83.3% | 0 / 2 / 0 |
-| ₹10,00,000 | Recent | 2 | ₹8,23,000 | 446,543 | 85.7% | 2 / 0 / 0 |
-| ₹10,00,000 | Point | 2 | ₹8,00,000 | 414,937 | 83.3% | 2 / 0 / 0 |
-| ₹6,00,000 | Downside | 2 | ₹5,65,000 | 89,156 | 75.0% | 1 / 0 / 1 |
-| ₹6,00,000 | Most followed | 2 | ₹5,72,000 | 178,047 | 75.0% | 0 / 2 / 0 |
-| ₹6,00,000 | Recent | 2 | ₹5,38,000 | 279,226 | 75.0% | 1 / 0 / 1 |
-| ₹6,00,000 | Point | 2 | ₹5,65,000 | 89,156 | 75.0% | 1 / 0 / 1 |
+**Calibration.** The nominal 80% individual ranges contained 3,691 of 4,412 outcomes (83.66%). Their mean width was 92,065 views. Separate LightGBM quantiles and Ridge means can disagree. Ridge exceeded the upper estimate on 3,105 rows. Portfolio ranges simulate correlated and independent shocks. They have no calibrated campaign coverage.
 
-The replay compares observed yield with the archived subscriber ranking at the same ceiling. Subscriber snapshot timing is unknown. Fees are simulated. Missing delivery contributes no observed views. This sampled archive cannot establish actual delivery or sponsorship effects.
+**Replay.** Each cell below totals observed views over two historical decisions with the same ceiling per decision. An absent post adds zero to observed yield. Missing observations cannot prove non-delivery.
+
+| Ceiling | Downside-aware | Most followed | Recent average |
+|---|---:|---:|---:|
+| ₹10 lakh | 414,937 | 192,003 | **446,543** |
+| ₹6 lakh | 89,156 | 178,047 | **279,226** |
+
+Recent averages led both comparisons. The downside policy beat follower rank at ₹10 lakh and trailed at ₹6 lakh. Removing trend left observed totals unchanged. Two dates cannot support reliable bootstrap inference. Fees and availability are simulated, subscriber-rank snapshot timing is unknown, and sponsorship lift remains unmeasured.
 
 <!-- results:end -->
+
+## Why keep Ridge if the average was better?
+
+The question was which supervised candidate minimized tuning RMSE. Ridge scored 646,648 views. Tweedie with 7 and 15 leaves scored 708,017 and 774,752. The separately measured recent average did better even on tuning (307,588). Replacing the frozen winner after reviewing the test would confuse exploratory findings with validation. The manager can compare plans under either assumption. A new study should include the average in selection before scoring a fresh period.
+
+The gap has practical consequences. Mean forecasts averaged 174,822 views while observations averaged 68,689. Ridge estimates a mean after a log transform and smearing correction. LightGBM estimates separate quantiles. They need not agree. Across creators with 3–4 mature posts, Ridge MAE reached 161,452 vs 46,513 for the recent average. Inspect the actual history before relying on a forecast.
+
+## How did the original preparation fail?
+
+The longest continuous run lasted 15 days. The [adaptive recovery](ADAPTIVE_CALENDAR_PROTOCOL.md) used publication support to select six complete seven-day windows across separate runs, with eight-day maturity gaps. It used later activity to select those windows, so this was an exploratory historical evaluation. Observed example counts were 4,172 for training, 3,119 for tuning, 2,225 for calibration and 4,412 for testing. A later publication in the sample defines an opportunity to score a forecast. The archive cannot establish a creator's complete posting history.
 
 ## What could the planner know?
 

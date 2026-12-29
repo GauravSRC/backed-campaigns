@@ -1,4 +1,14 @@
-# Development verification · 28 December 2026
+# Measured release verification · 29 December 2026
+
+The [production manifest](../artifacts/production/manifest.json) records model `23022b38721af3a8`. The original production handoff had 18 allowed files and all 17 recorded SHA-256 digests matched. The [adaptive recovery record](ADAPTIVE_CALENDAR_PROTOCOL.md) explains why the training library commit alone does not specify the experiment.
+
+- The importer checked provenance, chronology, disclosure fields, metrics and replay. [Offline tests](../tests/test_measured_release.py) recompute absolute errors, log errors, Spearman correlations, realized coverage and budget totals. All 42 Python tests passed. TypeScript type checks, 14 unit tests and the production build passed.
+- Five production parity cases passed. Maximum absolute difference was 1.40 × 10⁻⁹ views and maximum relative difference was 5.41 × 10⁻¹⁵ or less.
+- A public signed-out Chromium session confirmed [real-mode health](https://backed-campaigns.vercel.app/api/health), model version, a live fictional sunscreen interpretation, both desktop and mobile planning, evidence and the version-specific approval export. The initial nine-second provider deadline was rejected. The corrected request uses a 15-second provider timeout. Local rules remain available during provider failure.
+- Mobile dark mode and reduced motion were inspected at 375 × 812. The desktop recording uses the same version served locally from the production build. The report includes a signed-out public evidence screenshot. No external purchase or creator contact occurs.
+- The [current submission flags](../submission/completion.json) and [release checklist](../release_status.json) distinguish a local media package from a verified public video link. The team-size wording conflicts on the [public listing](https://api.unstop.com/hackathons/encode-2027-code-to-innovate-udgam27-iit-guwahati-1858368). Confirm solo eligibility and check the signed-in upload limit before submitting.
+
+## Earlier checks · 28 December 2026
 
 This record describes software and source checks before date hydration. For the latest release state use [release_status.json](../release_status.json). For model results use the regenerated README section and the production manifest when present.
 

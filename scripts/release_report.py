@@ -58,8 +58,8 @@ def num(value, digits=3):
 
 
 def score_rows(metrics):
-    for group, names in (("full", [("model", "Trained"), ("average", "Recent"), ("ridge", "Ridge")]),
-                         ("common", [("model", "Trained"), ("average", "Recent"), ("llm", "Gemini")])):
+    for group, names in (("full", [("model", "Ridge"), ("average", "Recent")]),
+                         ("common", [("model", "Ridge"), ("average", "Recent"), ("llm", "Gemini")])):
         for field, label in names:
             item = (metrics.get(group) or {}).get(field)
             if item:
@@ -86,7 +86,7 @@ def summary(manifest, metrics):
         "|---|---|---:|---:|---:|---:|---:|",
         *["| " + " | ".join(row) + " |" for row in score_rows(metrics)], "",
         f'Gemini completed {llm["completed"]} of {llm["requested"]} attempts. Common rows are successful guesses only.',
-        f'Individual coverage {interval["coverage"]:.1%} against 80% nominal. '
+        f'Individual coverage {interval["coverage"]:.2%} against 80% nominal. '
         f'Mean width {num(interval["width"], 1)} views and interval score {num(interval["score"], 1)}.',
         "", "| Ceiling | Policy | Cutoffs | Total spend | Observed views | Delivery observed | W / T / L |",
         "|---|---|---:|---:|---:|---:|---:|",
@@ -95,6 +95,12 @@ def summary(manifest, metrics):
         "Subscriber snapshot timing is unknown. Fees are simulated. Missing delivery contributes no observed views. "
         "This sampled archive cannot establish actual delivery or sponsorship effects.",
     ]
+    rows.extend(["", "Ridge had higher raw and log MAE than the recent average. Its slightly higher rank correlation "
+                 "has no established statistical significance. The average policy led at both budgets. "
+                 "Two dates cannot support reliable replay uncertainty. Removing trend left totals unchanged.",
+                 "", "The original continuous calendar failed. Later publication support selected six dates "
+                 "retrospectively. Reproduction and selection limits are in " +
+                 REPO + "/blob/main/docs/ADAPTIVE_CALENDAR_PROTOCOL.md."])
     return "\n".join(rows)
 
 
@@ -164,14 +170,14 @@ class Page:
 def report(dest, work, manifest, metrics, bench, demo, site, video, fixture, live, readiness=None):
     font_files()
     draft = "DRAFT   /   DEVELOPMENT FIXTURE   /   NO REAL RESULTS" if fixture else (
-            "" if site and video and live else "DRAFT   /   FINAL VERIFICATION PENDING")
+            "" if site else "DRAFT   /   FINAL VERIFICATION PENDING")
     path = dest / f"{STEM}.pdf"
     c = Canvas(str(path), pagesize=(WIDTH, HEIGHT), invariant=1, pageCompression=1)
     c.setTitle("Backed  /  Spend It Right" + ("  /  Draft" if draft else ""))
     c.setAuthor("Gaurav Singh · outlier")
     p = Page(c, draft)
     p.start(1, "The decision", "Which creators earn a place in a ₹10 lakh plan?",
-            "A manager can trace the forecast, challenge a choice and approve one version of a campaign.")
+            "Backed helps a manager allocate limited spend when the largest following may yield fewer views.")
     p.rect(34, 145, 506, 336, INK, 12)
     c.drawImage(str(work / "plan.png"), 45, HEIGHT - 470, 484, 314, preserveAspectRatio=True, anchor="c")
     for i, (label, body) in enumerate([
@@ -182,10 +188,10 @@ def report(dest, work, manifest, metrics, bench, demo, site, video, fixture, liv
         p.prose(562, 193 + i*111, 245, body, 5)
     p.prose(34, 509, 774, "The objective is cumulative Day 7 views per observed organic post. "
             "Fees and campaign terms are simulated. Audience age, location, sales and incremental sponsorship effects are unverified.", 2)
-    p.finish(1, "Spend It Right   /   EnCode 2027   ·   UDGAM, IIT Guwahati   ·   Live2.ai")
+    p.finish(1, "Gaurav Singh   /   outlier     ·     Spend It Right     ·     EnCode 2027     ·     IIT Guwahati   ×   Live2.ai")
 
     p.start(2, "Data", "What could a planner have known at the time?",
-            "Historical decisions use only earlier evidence. A prior Day 7 label needs one additional day to mature.")
+            "Earlier post outcomes enter features eight days after publication. We chose the dates retrospectively.")
     splits = manifest["splits"]
     if fixture:
         p.rect(34, 144, 774, 129, PALE, 10)
@@ -201,26 +207,29 @@ def report(dest, work, manifest, metrics, bench, demo, site, video, fixture, liv
             counts = readiness["counts"]
             p.line(34, 296, f'Confirmed public   /   {counts["public"]:,} of {counts["cohort"]:,} sampled posts'
                    f'      ·      Next-post window   /   {readiness["window_days"]} days'
-                   f'      ·      Label lag   /   1 day', 11, color=MUTED)
-    for x, title, body, extra in [
-        (34, "Source and privacy",
-         "Xu et al., SMTPD (CVPR 2025) track public YouTube posts daily. For the archived score p on day d, cumulative views equal d × (2^p – 1).",
-         "Conflicting video records are quarantined. Stable aliases group archived channel URLs. IDs, original creative and links remain private."),
-        (435, "Timing and selection",
-         "Later-retrieved publication times and status limit the cohort to surviving public posts. The source already removes some outliers and incomplete series.",
-         "The next observed post defines the label. Future creative, target Day 1 views and undated subscriber ranks stay out of training. Repeated creators can span windows.")]:
-        p.line(x, 317, title, 15, True, TEAL)
-        p.prose(x, 343, 365, body, 5)
-        p.prose(x, 418, 365, extra, 5)
-    p.line(34, 516, "Expected SMTPD CSV   /   SHA-256", 11.5, True, TEAL)
-    p.line(34, 535, SMTPD, 11)
+                   f'      ·      {counts["public_creators"]:,} creators', 11, color=MUTED)
+    for i, (name, detail) in enumerate([
+        ("Brief", "Gemini or rules"), ("Specialists", "Topic, history, risk"),
+        ("Forecast", "Mean + quantiles"), ("Uncertainty", "Calibrated bounds"),
+        ("Selection", "Budget solver"), ("Approval", "Versioned export")]):
+        x = 34 + 131*i
+        p.rect(x, 311, 118, 54, INK, 7)
+        p.line(x+8, 332, name, 12, True, LIME, width=102)
+        p.line(x+8, 351, detail, 10.5, color=PAPER, width=102)
+        if i < 5:
+            p.line(x+118, 342, "›", 15, True, TEAL, width=12)
+    p.line(34, 395, "What goes into the model", 14, True, TEAL)
+    p.prose(34, 418, 363, "SMTPD records daily views. We removed conflicting IDs and used YouTube to check public status and publication dates. The target is Day 7 views on the first observed organic post in the next week. The model sees earlier histories only.", 6)
+    p.line(434, 395, "Why the calendar changed", 14, True, TEAL)
+    p.prose(434, 418, 370, "The longest continuous run was 15 days. Six complete windows across separate runs preserved eight-day maturity gaps. Selecting active dates after observing later publication patterns can bias evaluation. Coverage of a day says little about any one creator.", 6)
+    p.line(34, 534, "SMTPD   /   SHA-256     " + SMTPD, 10.5, color=MUTED)
     p.finish(2, "Sources   /   arxiv.org/abs/2503.04446   ·   huggingface.co/datasets/zw773577332/SMTPD   ·   YouTube Data API v3")
 
     winner = manifest["selection"]["winner"]
     head = "Ridge with log smearing" if winner == "ridge" else "Tweedie LightGBM"
-    p.start(3, "Forecast", "How well does the next-post estimate hold up?",
+    p.start(3, "Forecast", "How well does the next-post estimate hold up?" if fixture else "Recent averages made smaller errors than Ridge",
             "The mean drives spend. A separate median describes a typical post. Quantile errors calibrate individual ranges."
-            if fixture else f"{head} won on tuning RMSE. LightGBM quantiles provide the median and conformalized range.")
+            if fixture else f"{head} had the lowest tuning RMSE among trained models. The recent average was a separate benchmark.")
     if fixture:
         p.rect(34, 142, 774, 183, INK, 10)
         p.line(57, 184, "Temporal evaluation pending", 19, True, LIME)
@@ -231,7 +240,8 @@ def report(dest, work, manifest, metrics, bench, demo, site, video, fixture, liv
         p.table(141, ["Rows", "Method", "n", "log MAE", "RMSLE", "MAE (views)", "Spearman"],
                 list(score_rows(metrics)), [100, 100, 80, 115, 122, 143, 114], 25)
         llm = metrics["llm"]
-        p.line(34, 339, f'Gemini   /   {llm["model"]}   ·   {llm["completed"]} successful of {llm["requested"]} attempts   ·   '
+        p.line(34, 318, "Ridge had higher raw and log MAE. The small Spearman advantage has no established significance.", 12, True, TEAL)
+        p.line(34, 339, f'Gemini   /   {llm["model"]}   ·   {llm["completed"]} successful of {llm["requested"]} posts   ·   '
                f'{llm["failed"]} failed   ·   Common rows use successful guesses only.', 11, color=MUTED)
     p.line(34, 376, "Individual coverage", 15, True, TEAL)
     p.line(434, 376, "Where errors matter", 15, True, TEAL)
@@ -242,23 +252,23 @@ def report(dest, work, manifest, metrics, bench, demo, site, video, fixture, liv
         if fraction > 0:
             p.rect(34, 405, 340*fraction, 20, TEAL)
     p.rect(34 + .8*340, 398, 2, 34, INK)
-    p.line(34, 451, ("Pending" if fixture else f'{interval["coverage"]:.1%} observed') + "   /   80% nominal", 13, True)
+    p.line(34, 451, ("Pending" if fixture else f'{interval["coverage"]:.2%} observed') + "   /   80% nominal", 13, True)
     detail = ("Width and interval score require untouched posts." if fixture else
               f'Mean width {num(interval["width"], 1)} views. Interval score {num(interval["score"], 1)}.')
     p.prose(34, 476, 355, detail + " Time drift can invalidate future coverage.", 4)
     slices = metrics.get("slices", {}).get("history", {})
     failure = "History slices need enough later observations."
     if slices and not fixture:
-        name, worst = max(slices.items(), key=lambda kv: kv[1]["model"]["log_mae"])
-        failure = (f'Highest history-slice log MAE was {num(worst["model"]["log_mae"])} for {name} '
-                   f'(n = {worst["model"]["n"]:,}). Recent average scored {num(worst["average"]["log_mae"])}.')
+        name, worst = max(slices.items(), key=lambda kv: kv[1]["model"]["mae"])
+        failure = (f'Ridge struggled most on creators with {name} mature posts '
+                   f'(n = {worst["model"]["n"]:,}). Its MAE was {num(worst["model"]["mae"], 0)} views '
+                   f'against {num(worst["average"]["mae"], 0)} for the recent average.')
     p.prose(434, 405, 368, failure, 4)
-    p.prose(434, 478, 368, "Scores are conditional on observing a later post. "
-            "A small or selective Gemini subset can understate difficulty.", 4)
+    p.prose(434, 478, 368, "The mean can exceed the upper bound. Separate LightGBM quantiles set the range. The small Gemini sample limits comparisons.", 4)
     p.finish(3, "Calibration   /   Romano et al. (2019), arxiv.org/abs/1905.03222   ·   Barber et al. (2022), arxiv.org/abs/2202.13415")
 
-    p.start(4, "Allocation", "Would a follower-first plan have done better?",
-            "Observational replay uses the same eligible pool, simulated fees, booking terms and ceiling at each cutoff.")
+    p.start(4, "Allocation", "Would a follower-first plan have done better?" if fixture else "Recent averages led at both spending limits",
+            "Two dates offer weak evidence. Simulated fees, one booking per creator and the same ceilings apply to all policies.")
     if fixture:
         p.rect(34, 142, 774, 216, PALE, 10)
         p.line(54, 188, "Replay awaits real outcomes.", 19, True, TEAL)
@@ -269,47 +279,48 @@ def report(dest, work, manifest, metrics, bench, demo, site, video, fixture, liv
     else:
         p.table(137, ["Ceiling", "Policy", "Runs", "Total spend", "Views", "Observed", "W / T / L"],
                 list(replay_rows(metrics)), [102, 128, 66, 146, 126, 95, 111], 24)
-        p.line(34, 372, "W / T / L vs archived subscriber rank, snapshot timing unknown. Totals count no observed post as zero observed yield.",
+        p.line(34, 372, "Wins / ties / losses vs archived subscriber rank of unknown vintage. Missing posts add zero views to the recorded totals.",
                11, color=MUTED, width=774)
-    p.line(34, 405, "What the solver trades", 15, True, TEAL)
-    p.prose(34, 430, 365, "The exact discrete solver maximizes expected views less a chosen downside penalty. "
-            "A review cap limits exposure to unstable histories. Scenario sums use shared or independent shocks. "
-            "These ranges have no campaign coverage guarantee.", 7)
-    p.line(435, 405, "A manager challenges the mix", 15, True, TEAL)
-    p.prose(435, 430, 366, f'Force {demo["alias"]} into the plan under the same rules. {str(demo["displacement"])[:85]} '
-            f'Then cut the original ceiling to ₹6 lakh. Planned spend changes from {money(demo["spend"])} to '
-            f'{money(demo["revised_spend"])}. Approval resets.', 7)
-    p.finish(4, "Replay   /   One booking per creator   ·   View yield is observational   ·   Delivery in a sampled archive may be incomplete")
+    p.line(34, 405, "How the solver spends", 15, True, TEAL)
+    p.prose(34, 429, 366, "Maximize the sum of mean − λ × max(0, mean − lower bound). Balanced λ is 0.4. Default caps limit one creator to 30% and all flagged creators to 25%. Locks and exclusions apply. The planner combines simulated shocks without a portfolio coverage guarantee.", 7)
+    p.line(435, 405, "What changed the outcome", 15, True, TEAL)
+    p.prose(435, 429, 366, ("Review the comparison after training." if fixture else
+            "The downside plan beat follower rank at ₹10 lakh and lost at ₹6 lakh. Removing trend left views unchanged. Two dates cannot support a reliable bootstrap. ") +
+            f'In the demo, cutting the budget changes planned spend from {money(demo["spend"])} to {money(demo["revised_spend"])}.', 7)
+    p.finish(4, "The solver can leave funds unused. Review flags call for investigation. They cannot establish fraud.")
 
     p.start(5, "Reproduction", "From an offline experiment to an approved plan",
             "Gaurav Singh   /   outlier     ·     EnCode 2027     ·     Spend It Right")
-    for i, (label, body) in enumerate([
-        ("01   /   Prepare and train", "Run the pinned Kaggle notebook with API keys. It verifies SMTPD, hydrates public dates, freezes the predictor before calibration and exports an anonymous bundle."),
-        ("02   /   Verify and serve", "The importer reconciles metrics and runs Python / TypeScript parity. Next.js scores compact numeric models and solves the discrete allocation on demand."),
-        ("03   /   Inspect and approve", "Gemini can interpret fictitious briefs. Typed controls keep forecasts and sums deterministic. The browser retains drafts, evidence and version-specific approval.")]):
-        x = 34 + i*261
-        p.rect(x, 144, 251, 169, PALE, 10)
-        p.line(x+14, 171, label, 13, True, TEAL)
-        p.prose(x+14, 196, 222, body, 7, 11.5)
-    p.line(34, 341, "Measured locally" + ("   /   development fixture" if fixture else ""), 14, True, TEAL)
-    p.line(34, 366, f'Inference {num(bench["inference_ms"], 2)} ms   ·   Planner cold / warm '
+    screen = work / "evidence.png"
+    if site and not fixture:
+        require(screen.is_file(), "Signed-out evidence screenshot missing")
+        p.rect(34, 139, 385, 190, INK, 10)
+        c.drawImage(str(screen), 42, HEIGHT - 321, 369, 174, preserveAspectRatio=True, anchor="c")
+    else:
+        p.rect(34, 139, 385, 190, PALE, 10)
+        p.line(52, 239, "Public verification pending", 18, True)
+    p.line(437, 162, "Verify the decision", 15, True, TEAL)
+    p.prose(437, 187, 360, "The public Next.js planner scores the exported model locally on the server. Browser controls keep the budget editable when Gemini is unavailable. Approval belongs to one version. Export its facts as JSON or print the plan.", 5)
+    p.prose(437, 270, 364, "Release checks cover artifact checksums, Python and TypeScript parity, and signed-out desktop and mobile journeys. The adaptive notebook records the recovery.", 4)
+    p.line(34, 349, "Measured locally" + ("   /   development fixture" if fixture else ""), 14, True, TEAL)
+    p.line(34, 370, f'Inference {num(bench["inference_ms"], 2)} ms   ·   Planner cold / warm '
            f'{num(bench.get("optimizer_cold_ms", bench["cold_ms"]), 2)} / {num(bench["warm_ms"], 2)} ms   ·   Bundle '
            f'{bench["bundle_bytes"]/1048576:.2f} MiB   ·   Build {bench["build_bytes"]/1048576:.1f} MiB', 12)
     latency = bench.get("latency_ms")
-    p.line(34, 387, ("Live language response unverified." if not live or latency is None else
+    p.line(34, 390, ("Live language response unverified." if not live or latency is None else
                      f'Live language response {num(latency, 0)} ms.') +
            " Paid delivery, targeting and creative effects need independent validation.", 11.5, color=MUTED)
-    for i, (title, url) in enumerate([("Repository", REPO), ("Application", site), ("Demo video", video)]):
-        y = 425 + 29*i
+    for i, (title, url) in enumerate([("Repository", REPO), ("Application", site), ("Evidence", site + "/evidence" if site else None), ("Demo video", video)]):
+        y = 415 + 25*i
         p.line(34, y, title, 12, True)
-        address = "Pending public verification" if not url else url
+        address = url or ("See the accompanying 120-second MP4" if title == "Demo video" else "Pending public verification")
         if len(address) > 93:
             address = address[:88] + "…  (open)"
         p.line(157, y, address, 12, color=TEAL, width=650)
         if url:
             c.linkURL(url, (150, HEIGHT-y-4, 808, HEIGHT-y+15), relative=0)
-    p.line(34, 528, "Training commit   /   " + ("Pending" if fixture else manifest["code_sha"]), 11, color=MUTED)
-    p.finish(5, "Reproduction   /   docs/MANUAL_ACTIONS.md   ·   notebooks/01_backed_train_evaluate_export.ipynb   ·   scripts/finalize.py")
+    p.line(34, 528, "Training commit   /   " + ("Pending" if fixture else manifest["code_sha"] + "     ·     Model   /   " + manifest["model_version"]), 11, color=MUTED)
+    p.finish(5, "Reproduction   /   docs/ADAPTIVE_CALENDAR_PROTOCOL.md   ·   notebooks/02_adaptive_calendar_recovery.ipynb")
     c.save()
     with pymupdf.open(path) as doc:
         require(len(doc) == 5, "PDF must have five pages")

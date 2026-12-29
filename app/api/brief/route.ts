@@ -37,7 +37,8 @@ export async function POST(request: Request) {
       );
     const client = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: { timeout: 8500, retryOptions: { attempts: 1 } },
+      // The provider rejects manually supplied deadlines below ten seconds.
+      httpOptions: { timeout: 15000, retryOptions: { attempts: 1 } },
     });
     const schema = z.toJSONSchema(intentSchema);
     delete schema.$schema;
