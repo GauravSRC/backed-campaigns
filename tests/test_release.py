@@ -7,6 +7,21 @@ from pathlib import Path
 import pytest
 
 from release_bundle import FILES, ROOT, check_time, digest, installing, parse, read, scan, unpack, validate
+from release_publish import verify_youtube_player
+
+
+def test_youtube_playback_despite_offline_download_message():
+    def watch(status="OK", private=False, duration="120"):
+        return 'var messages = {"download":"Video unavailable offline"}; var ytInitialPlayerResponse = ' + json.dumps({
+            "playabilityStatus": {"status": status},
+            "videoDetails": {"videoId": "example", "lengthSeconds": duration, "isPrivate": private},
+        }) + ';'
+    verify_youtube_player(watch(), "example")
+    for bad in ("<html></html>", watch("LOGIN_REQUIRED"), watch(private=True), watch(duration="60")):
+        with pytest.raises(ValueError):
+            verify_youtube_player(bad, "example")
+    with pytest.raises(ValueError, match="ID mismatch"):
+        verify_youtube_player(watch(), "different")
 
 
 def hostile_archive(path, replace_name=None, permissions=stat.S_IFREG | 0o644):

@@ -2,7 +2,7 @@
 
 **Choose a creator mix, challenge it, and see what a smaller budget buys.**
 
-[Open the planner](https://backed-campaigns.vercel.app) · [Inspect evidence](https://backed-campaigns.vercel.app/evidence) · [Five-page report](submission/outlier_Backed_EnCode2027.pdf) · [Source](https://github.com/GauravSRC/backed-campaigns) · [Demo transcript](submission/outlier_Backed_demo_120s.txt) <!-- demo-link -->
+[Open the planner](https://backed-campaigns.vercel.app) · [Inspect evidence](https://backed-campaigns.vercel.app/evidence) · [Five-page report](submission/outlier_Backed_EnCode2027.pdf) · [Source](https://github.com/GauravSRC/backed-campaigns) · [Demo transcript](submission/outlier_Backed_demo_120s.txt) [Watch the two-minute demo](<https://youtu.be/4PgJn64wG3Y>)
 
 **Spend It Right** · EnCode 2027 · IIT Guwahati / Live2.ai · **outlier** · Gaurav Singh
 

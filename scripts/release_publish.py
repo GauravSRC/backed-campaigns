@@ -9,7 +9,7 @@ import socket
 import subprocess
 import zipfile
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 import requests
 
@@ -47,8 +47,22 @@ def check_address(url):
     return host
 
 
+def verify_youtube_player(page, video_id):
+    # YouTube also ships translated UI strings like "Video unavailable offline"
+    # on playable pages. Inspect the anonymous player's actual status.
+    player = re.search(r"\bytInitialPlayerResponse\s*=\s*(?=\{)", page)
+    require(player is not None, "YouTube player metadata unavailable. Check signed-out access.")
+    payload, _ = json.JSONDecoder().raw_decode(page, player.end())
+    details = payload.get("videoDetails", {})
+    require(payload.get("playabilityStatus", {}).get("status") == "OK"
+            and details.get("isPrivate") is False, "YouTube video unavailable to signed-out viewers")
+    require(video_id and details.get("videoId") == video_id, "YouTube video ID mismatch")
+    require(details.get("lengthSeconds") == "120", "Expected a 120-second YouTube demo")
+
+
 def check_link(url, *, movie=False):
     """Anonymous GET, no cookies. Reject private redirects and sign-in interstitials."""
+    original = urlsplit(url)
     for _ in range(6):
         host = check_address(url)
         require(host not in {"accounts.google.com", "login.microsoftonline.com", "vercel.com"},
@@ -61,12 +75,20 @@ def check_link(url, *, movie=False):
             mime = response.headers.get("Content-Type", "").lower()
             if movie and not mime.startswith("video/"):
                 require("html" in mime, "Use a public video page or a direct video URL")
+                youtube = host in {"youtube.com", "www.youtube.com", "m.youtube.com"} and urlsplit(url).path == "/watch"
+                limit = 3_145_728 if youtube else 1_048_576
                 data = bytearray()
                 for chunk in response.iter_content(16384):
                     data.extend(chunk)
-                    if len(data) >= 1_048_576:
+                    if len(data) >= limit:
                         break
-                page = data.decode("utf-8", errors="replace").lower()
+                page = data.decode("utf-8", errors="replace")
+                if youtube:
+                    video_id = (original.path.strip("/") if original.hostname == "youtu.be"
+                                else parse_qs(original.query).get("v", [None])[0])
+                    verify_youtube_player(page, video_id)
+                    return
+                page = page.lower()
                 require(not any(t in page for t in ("this video is private", "video unavailable",
                             "you need access", "request access to this file", "this video has been removed"))
                         and any(t in page for t in ("og:video", "video/mp4", "<video", "videoplayer",
@@ -105,7 +127,7 @@ def release_commit(phase, push):
     if phase == "model":
         paths += ["artifacts/production", "README.md", "docs/JUDGE_QA.md"]
     else:
-        paths.append("README.md")
+        paths += ["README.md", "scripts/release_publish.py", "tests/test_release.py"]
         paths += [f"submission/{name}" for name in (STEM + ".pdf", FILM + ".txt", FILM + ".srt",
                    "README_SUBMISSION.txt", "links.json", "evidence.md", "completion.json", "reproduction.md")]
     if git("status", "--porcelain", "--", *paths):
@@ -143,7 +165,7 @@ def package(dest, pdf, manifest, metrics, fixture, site, video, ready, duration,
     director = dest / "README_SUBMISSION.txt"
     evidence = dest / "evidence.md"
     movie = dest / (FILM + ".mp4")
-    title = "Backed   /   Spend It Right   /   EnCode 2027   /   outlier   /   Gaurav Singh"
+    title = "Backed   /   Spend It Right   /   EnCode 2027   /   outlier   /   Gaurav Singh (solo)"
     state = "DRAFT   /   Development fixture. No measured research results." if fixture else (
         "Verified release" if ready else "Review copy   /   Public video link or verification pending.")
     notes = (f"{title}\n{state}\n\nRepository   {REPO}\nApplication   {site or 'Pending'}\n"
